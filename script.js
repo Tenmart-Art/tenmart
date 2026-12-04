@@ -6,17 +6,68 @@ let currentCategory = "ALL";
 let currentSport = "ALL";
 let currentLang = "zh";
 
+// 🌍 中英文對照表
 const langData = {
-  zh: { title: "TENMART 天麥企業｜專業運動用品型錄", products: "產品介紹", dealers: "經銷據點", search: "輸入品名、品牌或類別查詢...", allProd: "全部商品", brandTitle: "代理品牌", catTitle: "產品類別", sportTitle: "運動項目", back: "← 返回產品列表" },
-  en: { title: "TENMART Sports Catalog", products: "Products", dealers: "Dealers", search: "Search products, brands...", allProd: "All Products", brandTitle: "Brands", catTitle: "Categories", sportTitle: "Sports", back: "← Back to List" }
+  zh: {
+    title: "TENMART 天麥企業｜專業運動用品型錄",
+    products: "產品介紹",
+    dealers: "📍 經銷據點",
+    blog: "品牌專欄 Blog",
+    contact: "聯絡我們 Contact Us",
+    store: "門市資訊",
+    search: "輸入品名、品牌或類別查詢...",
+    allProd: "全部商品",
+    sportTitle: "運動項目 Sport",
+    catTitle: "產品類別 Category",
+    brandTitle: "代理品牌 Brand",
+    allSports: "全部運動",
+    allCats: "全部類別",
+    allBrands: "全部品牌",
+    back: "← 返回產品列表",
+    dealerTitle: "📍 經銷據點 DEALERS",
+    newsTitle: "📢 品牌專欄 / 最新消息 NEWS",
+    lineText: "加好友諮詢",
+    inquiryBtn: "點此加 LINE 專人詢問",
+    inquiryPrompt: "💬 對此商品有興趣或想了解庫存與優惠？",
+    specsTitle: "規格說明：",
+    noProd: "找不到符合條件的產品。"
+  },
+  en: {
+    title: "TENMART Sports Catalog",
+    products: "Products",
+    dealers: "📍 Dealers",
+    blog: "Blog",
+    contact: "Contact Us",
+    store: "Store Location",
+    search: "Search products, brands...",
+    allProd: "All Products",
+    sportTitle: "Sports",
+    catTitle: "Categories",
+    brandTitle: "Brands",
+    allSports: "All Sports",
+    allCats: "All Categories",
+    allBrands: "All Brands",
+    back: "← Back to List",
+    dealerTitle: "📍 DEALERS",
+    newsTitle: "📢 NEWS & BLOG",
+    lineText: "LINE Inquiry",
+    inquiryBtn: "Inquire via LINE",
+    inquiryPrompt: "💬 Interested in this item or stock check?",
+    specsTitle: "Specifications:",
+    noProd: "No products found."
+  }
 };
 
-window.onload = () => { fetchData(); };
+window.onload = () => {
+  fetchData();
+};
 
+// 🌐 中英文切換函式
 function toggleLang() {
   currentLang = currentLang === "zh" ? "en" : "zh";
   document.getElementById("langBtn").innerText = currentLang === "zh" ? "EN" : "繁中";
   updateTexts();
+  renderSidebarMenus();
   renderProducts();
 }
 
@@ -25,8 +76,18 @@ function updateTexts() {
   document.title = t.title;
   document.getElementById("navProductsBtn").innerText = t.products;
   document.getElementById("navDealersBtn").innerText = t.dealers;
+  document.getElementById("navBlogBtn").innerText = t.blog;
+  document.getElementById("navContactBtn").innerText = t.contact;
+  document.getElementById("navStoreBtn").innerText = t.store;
   document.getElementById("searchInput").placeholder = t.search;
   document.getElementById("searchAllText").innerText = t.allProd;
+  document.getElementById("sportTitle").innerText = t.sportTitle;
+  document.getElementById("catTitle").innerText = t.catTitle;
+  document.getElementById("brandTitle").innerText = t.brandTitle;
+  document.getElementById("dealerHeaderTitle").innerText = t.dealerTitle;
+  document.getElementById("newsHeaderTitle").innerText = t.newsTitle;
+  document.getElementById("lineFloatText").innerText = t.lineText;
+  document.getElementById("backBtn").innerText = t.back;
 }
 
 function toggleSearchBox() {
@@ -122,20 +183,21 @@ function startAutoSlide() {
 }
 
 function renderSidebarMenus() {
+  const t = langData[currentLang];
   const brands = [...new Set([...siteData.settings.filter(s => s.type === "brand").map(s => s.name), ...siteData.products.map(p => p.brand)])].filter(Boolean);
   const categories = ["球拍", "球線", "配件"];
   const sports = ["不分", "網球", "壁球"];
 
   document.getElementById("sportMenu").innerHTML =
-    `<li><button class="${currentSport === 'ALL' ? 'active' : ''}" onclick="selectSport('ALL')">${currentLang === 'zh' ? '全部運動' : 'All Sports'}</button></li>` +
+    `<li><button class="${currentSport === 'ALL' ? 'active' : ''}" onclick="selectSport('ALL')">${t.allSports}</button></li>` +
     sports.map(s => `<li><button class="${currentSport === s ? 'active' : ''}" onclick="selectSport('${s}')">${s}</button></li>`).join("");
 
   document.getElementById("categoryMenu").innerHTML =
-    `<li><button class="${currentCategory === 'ALL' ? 'active' : ''}" onclick="selectCategory('ALL')">${currentLang === 'zh' ? '全部類別' : 'All Categories'}</button></li>` +
+    `<li><button class="${currentCategory === 'ALL' ? 'active' : ''}" onclick="selectCategory('ALL')">${t.allCats}</button></li>` +
     categories.map(c => `<li><button class="${currentCategory === c ? 'active' : ''}" onclick="selectCategory('${c}')">${c}</button></li>`).join("");
 
   document.getElementById("brandMenu").innerHTML =
-    `<li><button class="${currentBrand === 'ALL' ? 'active' : ''}" onclick="selectBrand('ALL')">${currentLang === 'zh' ? '全部品牌' : 'All Brands'}</button></li>` +
+    `<li><button class="${currentBrand === 'ALL' ? 'active' : ''}" onclick="selectBrand('ALL')">${t.allBrands}</button></li>` +
     brands.map(b => `<li><button class="${currentBrand === b ? 'active' : ''}" onclick="selectBrand('${b}')">${b}</button></li>`).join("");
 }
 
@@ -145,11 +207,13 @@ function selectBrand(brand) { currentBrand = brand; showSection("products"); ren
 function onSearchInput() { showSection("products"); renderProducts(); }
 
 function renderProducts() {
+  const t = langData[currentLang];
   const kw = (document.getElementById("searchInput").value || "").trim().toLowerCase();
   const container = document.getElementById("productContainer");
 
   const filtered = siteData.products.filter(p => {
-    if (p.status && p.status !== "active") return false;
+    // 過濾未上架（hidden）的商品
+    if (p.status && p.status === "hidden") return false;
     const matchBrand = currentBrand === "ALL" || p.brand === currentBrand;
     const matchCat = currentCategory === "ALL" || p.category === currentCategory;
     const matchSport = currentSport === "ALL" || p.sport === currentSport || p.sport === "不分";
@@ -159,7 +223,7 @@ function renderProducts() {
 
   if (!filtered.length) {
     container.className = "loader";
-    container.innerHTML = currentLang === 'zh' ? "找不到符合條件的產品。" : "No products found.";
+    container.innerHTML = t.noProd;
     return;
   }
 
@@ -177,6 +241,7 @@ function renderProducts() {
 }
 
 function showProductDetail(id) {
+  const t = langData[currentLang];
   const p = siteData.products.find(item => String(item.id) === String(id));
   if (!p) return;
 
@@ -185,14 +250,25 @@ function showProductDetail(id) {
   document.getElementById("productDetailView").classList.remove("hidden");
 
   const introImg = (p.description && String(p.description).startsWith("http")) ? p.description : p.image;
+  const lineText = encodeURIComponent(`您好，我想詢問關於 [${p.brand} ${p.name}] 的產品資訊與購買方式：`);
+  const lineInquiryUrl = `https://line.me/R/msg/text/?${lineText}`;
 
   document.getElementById("productDetailContent").innerHTML = `
     <div class="detail-header">
       <span class="detail-tag">${p.brand} / ${p.category} [${p.sport || '不分'}]</span>
       <h1 class="classic-detail-title">${p.name}</h1>
-      ${p.price ? `<div class="price-highlight" style="margin-top:6px;">${p.price}</div>` : ''}
+      ${p.price ? `<div class="price-highlight" style="margin-top:6px;font-size:1.1rem;font-weight:700;color:var(--accent);">${p.price}</div>` : ''}
     </div>
-    ${p.specs ? `<div class="detail-specs-box" style="background:#f8fafc;padding:12px;border-left:4px solid var(--primary);margin-bottom:16px;"><strong>規格說明：</strong><p style="white-space:pre-line;margin-top:4px;">${p.specs}</p></div>` : ''}
+    
+    <!-- LINE 快速詢問按鈕 -->
+    <div class="product-inquiry-bar" style="margin: 16px 0; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 12px 16px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+      <span style="font-weight: 600; color: #166534;">${t.inquiryPrompt}</span>
+      <a href="${lineInquiryUrl}" target="_blank" style="background: #06c755; color: #fff; padding: 8px 16px; border-radius: 20px; font-weight: 700; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 6px;">
+        <span>${t.inquiryBtn}</span>
+      </a>
+    </div>
+
+    ${p.specs ? `<div class="detail-specs-box" style="background:#f8fafc;padding:12px;border-left:4px solid var(--primary);margin-bottom:16px;"><strong>${t.specsTitle}</strong><p style="white-space:pre-line;margin-top:4px;">${p.specs}</p></div>` : ''}
     <div class="detail-intro-wrap"><img src="${introImg}" alt="${p.name}"></div>
   `;
   window.scrollTo({ top: 0, behavior: "smooth" });
