@@ -8,16 +8,22 @@
 </head>
 <body>
 
-  <!-- 頂部導覽列 -->
+  <!-- 頂部導覽列（已補齊手機版漢堡選單） -->
   <header>
     <div class="nav-container">
       <a href="#" class="logo">TEN<span>MART</span></a>
-      <nav>
+
+      <div class="nav-actions">
+        <button class="btn-admin" onclick="openAdminModal()">⚙️ 後台</button>
+        <button class="menu-toggle" onclick="toggleMobileMenu()">☰</button>
+      </div>
+
+      <nav id="mainNav">
         <ul>
-          <li><a href="#products">產品中心</a></li>
-          <li><a href="#news-dealers">最新消息</a></li>
-          <li><a href="#news-dealers">經銷據點</a></li>
-          <li><button class="btn-admin" onclick="openAdminModal()">⚙️ 後台管理</button></li>
+          <li><a href="#products" onclick="closeMobileMenu()">產品中心</a></li>
+          <li><a href="#news-dealers" onclick="closeMobileMenu()">最新消息</a></li>
+          <li><a href="#news-dealers" onclick="closeMobileMenu()">經銷據點</a></li>
+          <li class="desktop-admin-li"><button class="btn-admin" onclick="openAdminModal()">⚙️ 後台管理</button></li>
         </ul>
       </nav>
     </div>
@@ -41,11 +47,15 @@
     <div class="filter-panel">
       <div class="filter-row" id="brandFilterRow">
         <span class="filter-label">品牌：</span>
-        <button class="chip active" onclick="selectBrand('ALL', this)">全部品牌</button>
+        <div class="chip-scroll">
+          <button class="chip active" onclick="selectBrand('ALL', this)">全部品牌</button>
+        </div>
       </div>
       <div class="filter-row" id="categoryFilterRow">
         <span class="filter-label">類別：</span>
-        <button class="chip active" onclick="selectCategory('ALL', this)">全部類別</button>
+        <div class="chip-scroll">
+          <button class="chip active" onclick="selectCategory('ALL', this)">全部類別</button>
+        </div>
       </div>
     </div>
 
@@ -80,7 +90,7 @@
     <p class="copyright">© 2026 TENMART Sports. All Rights Reserved.</p>
   </footer>
 
-  <!-- 產品詳細資訊彈窗 -->
+  <!-- 產品 / 消息詳細資訊彈窗 -->
   <div class="modal-backdrop" id="productDetailModal" onclick="if(event.target===this) closeProductDetail()">
     <div class="modal-box modal-detail">
       <span class="close-btn" onclick="closeProductDetail()">&times;</span>
@@ -128,7 +138,6 @@
           <div class="form-group form-full">
             <label>上傳產品照片（自動存入 Drive 對應「品牌/類別」資料夾）*</label>
             <input type="file" id="admImageFile" accept="image/*">
-            <small class="hint-text">系統會自動將照片上傳至 Google Drive 並填入圖片網址，無需手動貼連結。</small>
           </div>
           <div class="form-group form-full">
             <label>產品規格</label>
@@ -145,8 +154,8 @@
         <div id="admProductList" class="admin-list-box"></div>
       </div>
 
-      <!-- 分頁 2：品牌與類別管理 -->
-      <div id="tab-setting" class="admin-tab-content hidden">
+      <!-- 分頁 2：品牌與類別管理（已改用 display:none 避免與 .hidden !important 衝突） -->
+      <div id="tab-setting" class="admin-tab-content" style="display: none;">
         <div class="form-grid">
           <div class="form-group">
             <label>類型</label>
@@ -157,24 +166,47 @@
           </div>
           <div class="form-group">
             <label>名稱</label>
-            <input type="text" id="setName" placeholder="例如：YONEX 或 握把布">
+            <input type="text" id="setName" placeholder="例如：Tecnifibre 或 握把布">
           </div>
         </div>
         <button class="btn-submit" onclick="submitSetting()">新增品牌 / 類別</button>
         <div id="admSettingList" class="admin-list-box mt-16"></div>
       </div>
 
-      <!-- 分頁 3：最新消息與經銷商 -->
-      <div id="tab-other" class="admin-tab-content hidden">
-        <h4 class="section-subhead">新增最新消息</h4>
-        <div class="form-grid">
-          <div class="form-group"><label>日期</label><input type="date" id="newsDate"></div>
-          <div class="form-group"><label>標題</label><input type="text" id="newsTitle"></div>
-          <div class="form-group form-full"><label>內容</label><input type="text" id="newsContent"></div>
-        </div>
-        <button class="btn-submit" onclick="submitNews()">發布消息</button>
+      <!-- 分頁 3：最新消息與經銷商（已補齊編輯、換圖預覽、列表） -->
+      <div id="tab-other" class="admin-tab-content" style="display: none;">
+        <h4 class="section-subhead">發布 / 編輯最新消息</h4>
 
-        <hr class="divider">
+        <div id="newsEditBanner" class="edit-banner hidden">
+          <span>正在編輯：<strong id="editingNewsTitle"></strong></span>
+          <button type="button" class="btn-cancel-edit" onclick="resetNewsForm()">取消編輯</button>
+        </div>
+
+        <input type="hidden" id="newsId">
+        <input type="hidden" id="newsExistingImage">
+
+        <div class="form-grid">
+          <div class="form-group"><label>日期 *</label><input type="date" id="newsDate"></div>
+          <div class="form-group"><label>標題 *</label><input type="text" id="newsTitle"></div>
+          <div class="form-group form-full">
+            <label>消息圖片（選填，可上傳或更換）</label>
+            <input type="file" id="newsImageFile" accept="image/*" onchange="previewNewsImage(this)">
+            <div id="newsImagePreviewWrap" class="preview-wrap hidden">
+              <img id="newsImagePreview" src="" alt="預覽圖">
+              <button type="button" class="btn-remove-img" onclick="clearNewsImage()">移除圖片</button>
+            </div>
+          </div>
+          <div class="form-group form-full">
+            <label>內容</label>
+            <textarea id="newsContent" rows="3"></textarea>
+          </div>
+        </div>
+        <button class="btn-submit" id="btnSaveNews" onclick="submitNewsWithImage()">發布 / 儲存最新消息</button>
+
+        <h4 class="admin-subtitle">已發布消息列表</h4>
+        <div id="admNewsList" class="admin-list-box"></div>
+
+        <hr style="margin: 24px 0; border: none; border-top: 1px solid var(--border);">
 
         <h4 class="section-subhead">新增經銷據點</h4>
         <div class="form-grid">
@@ -184,6 +216,9 @@
           <div class="form-group"><label>地址</label><input type="text" id="dealerAddr"></div>
         </div>
         <button class="btn-submit" onclick="submitDealer()">新增經銷商</button>
+
+        <h4 class="admin-subtitle">已新增經銷商列表</h4>
+        <div id="admDealerList" class="admin-list-box"></div>
       </div>
     </div>
   </div>
