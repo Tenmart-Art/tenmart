@@ -19,14 +19,14 @@ function switchAdminTab(tabId, btn) {
   btn.classList.add("active");
 }
 
-function toggleNewCatInput() {
-  const val = document.getElementById("admCategory").value;
-  document.getElementById("admNewCategory").style.display = val === "__NEW__" ? "block" : "none";
-}
-
 function renderSelectOptions() {
   const brands = [...new Set([...siteData.settings.filter(s => s.type === "brand").map(s => s.name), ...siteData.products.map(p => p.brand)])].filter(Boolean);
+  const categories = [...new Set([...["球拍", "球線", "配件"], ...siteData.settings.filter(s => s.type === "category").map(s => s.name)])];
+  const sports = [...new Set([...["不分", "網球", "壁球"], ...siteData.settings.filter(s => s.type === "sport" || s.type === "運動").map(s => s.name)])];
+
   document.getElementById("admBrand").innerHTML = brands.length ? brands.map(b => `<option value="${b}">${b}</option>`).join("") : `<option value="">請先新增品牌</option>`;
+  document.getElementById("admCategory").innerHTML = categories.map(c => `<option value="${c}">${c}</option>`).join("");
+  document.getElementById("admSport").innerHTML = sports.map(s => `<option value="${s}">${s}</option>`).join("");
   document.getElementById("bannerProduct").innerHTML = `<option value="">不指定</option>` + siteData.products.map(p => `<option value="product:${p.id}">[${p.brand}] ${p.name}</option>`).join("");
 }
 
@@ -44,7 +44,6 @@ function fileToBase64(file) {
   });
 }
 
-// 點擊列表的「編輯」按鈕，將產品資料帶回上方表單
 function editProductItem(id) {
   const p = siteData.products.find(item => String(item.id) === String(id));
   if (!p) return;
@@ -85,9 +84,7 @@ function resetProductForm() {
 async function submitProductWithUpload() {
   const id = document.getElementById("editProductId").value;
   const brand = document.getElementById("admBrand").value;
-  const catSelect = document.getElementById("admCategory").value;
-  const newCat = document.getElementById("admNewCategory").value.trim();
-  const category = catSelect === "__NEW__" ? newCat : catSelect;
+  const category = document.getElementById("admCategory").value;
   const sport = document.getElementById("admSport").value;
   const price = document.getElementById("admPrice").value.trim();
   const name = document.getElementById("admName").value.trim();
@@ -106,8 +103,6 @@ async function submitProductWithUpload() {
   btn.disabled = true;
 
   try {
-    if (catSelect === "__NEW__" && newCat) await postApi({ action: "addSetting", type: "category", name: newCat });
-
     if (thumbInput.files.length > 0) {
       btn.textContent = "⏳ 正在上傳產品小圖...";
       const thumbRes = await postApi({ action: "uploadImage", data: { base64Data: await fileToBase64(thumbInput.files[0]), fileName: thumbInput.files[0].name, mimeType: thumbInput.files[0].type, brand, category } });
@@ -154,6 +149,14 @@ async function submitSetting() {
   const name = document.getElementById("setName").value.trim();
   if (!name) return;
   await postApi({ action: "addSetting", type, name });
+  document.getElementById("setName").value = "";
+  alert("已新增");
+  fetchData();
+}
+
+async function deleteSetting(type, name) {
+  if (!confirm(`確定刪除 ${type}: ${name}？`)) return;
+  await postApi({ action: "deleteSetting", type, name });
   fetchData();
 }
 
@@ -187,7 +190,6 @@ function renderAdminLists() {
     return `
       <div class="admin-list-item" style="${isHidden ? 'opacity:0.6;background:#fef2f2;' : ''}">
         <span class="adm-prod-info">
-          <img src="${p.image || ''}" class="adm-thumb" alt="">
           <span>
             <strong>[${p.brand}/${p.category} - ${p.sport || '不分'}]</strong> ${p.name} ${p.price ? '('+p.price+')' : ''}
             ${isHidden ? '<span style="color:#dc2626;font-size:0.75rem;margin-left:6px;">[已隱藏]</span>' : ''}
@@ -201,7 +203,7 @@ function renderAdminLists() {
       </div>`;
   }).join("") || "<p class='empty-pad'>尚無產品資料</p>";
 
-  document.getElementById("admSettingList").innerHTML = siteData.settings.map(s => `<div class="admin-list-item"><span>[${s.type}] ${s.name}</span><button class="btn-del" onclick="deleteSetting('${s.type}', '${s.name}')">刪除</button></div>`).join("") || "<p class='empty-pad'>尚無設定</p>";
+  document.getElementById("admSettingList").innerHTML = siteData.settings.map(s => `<div class="admin-list-item"><span>[${s.type}] ${s.name}</span><button class="btn-del" onclick="deleteSetting('${s.type}', '${s.name}')">刪除</button></div>`).join("") || "<p class='empty-pad'>尚無自訂設定</p>";
   document.getElementById("admNewsList").innerHTML = siteData.news.map(n => `<div class="admin-list-item"><span>${n.title}</span><button class="btn-del" onclick="deleteItem('News', '${n.id}')">刪除</button></div>`).join("") || "<p class='empty-pad'>尚無消息</p>";
   document.getElementById("admDealerList").innerHTML = siteData.dealers.map(d => `<div class="admin-list-item"><span>[${d.region}] ${d.name}</span><button class="btn-del" onclick="deleteItem('Dealers', '${d.id}')">刪除</button></div>`).join("") || "<p class='empty-pad'>尚無經銷商</p>";
   document.getElementById("admBannerList").innerHTML = banners.map(b => `<div class="admin-list-item"><span><img src="${b.image}" width="60" style="vertical-align:middle;margin-right:10px;">${b.title || '輪播圖'}</span><button class="btn-del" onclick="deleteItem('Banners', '${b.id}')">刪除</button></div>`).join("") || "<p class='empty-pad'>尚無輪播圖</p>";
