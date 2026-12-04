@@ -3,7 +3,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbxIKermRZvjIvGkd4IiuHUQ
 let siteData = { settings: [], products: [], dealers: [], news: [], banners: [] };
 let currentBrand = "ALL";
 let currentCategory = "ALL";
-const defaultCategories = ["球拍", "球線", "其他"];
+const defaultCategories = ["球拍", "球線", "配件"];
 
 window.onload = () => fetchData();
 
@@ -118,7 +118,7 @@ function renderSidebarMenus() {
   ])].filter(Boolean);
 
   const categories = [...new Set([
-    ...defaultCategories,
+    //...defaultCategories,
     ...siteData.settings.filter(s => s.type === "category").map(s => s.name),
     ...siteData.products.map(p => p.category)
   ])].filter(Boolean);
