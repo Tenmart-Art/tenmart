@@ -35,7 +35,13 @@
 
     <!-- 分頁 1：上架產品（小圖 + 品名 + 介紹圖片） -->
     <div id="tab-product" class="admin-tab-content">
-      <div class="form-grid">
+      <div id="prodEditBanner" class="edit-banner hidden">
+  <span>正在編輯：<strong id="editingProdName"></strong></span>
+  <button type="button" class="btn-cancel-edit" onclick="resetProductForm()">取消編輯</button>
+</div>
+<input type="hidden" id="prodId">
+<input type="hidden" id="prodImg">
+<input type="hidden" id="prodDetailImg"><div class="form-grid">
         <div class="form-group">
           <label>選擇品牌 *</label>
           <select id="admBrand"></select>
