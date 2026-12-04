@@ -56,6 +56,7 @@ function editProductItem(id) {
   document.getElementById("admPrice").value = p.price || "";
   document.getElementById("admName").value = p.name || "";
   document.getElementById("admSpecs").value = p.specs || "";
+  document.getElementById("admStatus").checked = (!p.status || p.status === "active");
   
   document.getElementById("existingThumbImage").value = p.image || "";
   document.getElementById("existingDetailImage").value = p.description || "";
@@ -76,11 +77,11 @@ function resetProductForm() {
   document.getElementById("admSpecs").value = "";
   document.getElementById("admImageFile").value = "";
   document.getElementById("admDetailImageFile").value = "";
+  document.getElementById("admStatus").checked = true;
   document.getElementById("productEditBanner").classList.add("hidden");
   document.getElementById("btnSaveProduct").textContent = "上傳圖片並儲存產品";
 }
 
-// 支援新增或修改產品
 async function submitProductWithUpload() {
   const id = document.getElementById("editProductId").value;
   const brand = document.getElementById("admBrand").value;
@@ -91,6 +92,7 @@ async function submitProductWithUpload() {
   const price = document.getElementById("admPrice").value.trim();
   const name = document.getElementById("admName").value.trim();
   const specs = document.getElementById("admSpecs").value.trim();
+  const status = document.getElementById("admStatus").checked ? "active" : "hidden";
 
   const thumbInput = document.getElementById("admImageFile");
   const detailInput = document.getElementById("admDetailImageFile");
@@ -106,14 +108,12 @@ async function submitProductWithUpload() {
   try {
     if (catSelect === "__NEW__" && newCat) await postApi({ action: "addSetting", type: "category", name: newCat });
 
-    // 若有重新選擇小圖則上傳
     if (thumbInput.files.length > 0) {
       btn.textContent = "⏳ 正在上傳產品小圖...";
       const thumbRes = await postApi({ action: "uploadImage", data: { base64Data: await fileToBase64(thumbInput.files[0]), fileName: thumbInput.files[0].name, mimeType: thumbInput.files[0].type, brand, category } });
       if (thumbRes.success) thumbUrl = thumbRes.imageUrl;
     }
 
-    // 若有重新選擇詳細圖則上傳
     if (detailInput.files.length > 0) {
       btn.textContent = "⏳ 正在上傳產品詳細介紹圖...";
       const detailRes = await postApi({ action: "uploadImage", data: { base64Data: await fileToBase64(detailInput.files[0]), fileName: detailInput.files[0].name, mimeType: detailInput.files[0].type, brand, category } });
@@ -123,7 +123,7 @@ async function submitProductWithUpload() {
     btn.textContent = "⏳ 正在儲存至 Google Sheets...";
     await postApi({ 
       action: "saveProduct", 
-      data: { id, brand, category, sport, name, price, image: thumbUrl, specs, description: detailUrl, status: "active" } 
+      data: { id, brand, category, sport, name, price, image: thumbUrl, specs, description: detailUrl, status } 
     });
 
     alert(id ? "✅ 產品資料更新成功！" : "✅ 新產品上架成功！");
@@ -181,14 +181,17 @@ async function deleteItem(sheet, id) {
 function renderAdminLists() {
   const banners = siteData.banners || [];
   
-  // 產品列表加入「編輯」按鈕
   document.getElementById("admProductList").innerHTML = siteData.products.map(p => {
     const lb = banners.find(b => String(b.link) === "product:" + p.id);
+    const isHidden = (p.status === "hidden");
     return `
-      <div class="admin-list-item">
+      <div class="admin-list-item" style="${isHidden ? 'opacity:0.6;background:#fef2f2;' : ''}">
         <span class="adm-prod-info">
           <img src="${p.image || ''}" class="adm-thumb" alt="">
-          <span><strong>[${p.brand}/${p.category} - ${p.sport || '不分'}]</strong> ${p.name} ${p.price ? '('+p.price+')' : ''}</span>
+          <span>
+            <strong>[${p.brand}/${p.category} - ${p.sport || '不分'}]</strong> ${p.name} ${p.price ? '('+p.price+')' : ''}
+            ${isHidden ? '<span style="color:#dc2626;font-size:0.75rem;margin-left:6px;">[已隱藏]</span>' : ''}
+          </span>
         </span>
         <div class="list-item-actions">
           <button class="btn-banner ${lb ? 'active' : ''}" onclick="toggleProductBanner('${p.id}', '${lb ? lb.id : ''}')">${lb ? '★ 已在輪播' : '☆ 加入 Banner'}</button>
