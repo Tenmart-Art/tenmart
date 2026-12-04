@@ -215,6 +215,7 @@ function selectBrand(brand) { currentBrand = brand; showSection("products"); ren
 function onSearchInput() { showSection("products"); renderProducts(); }
 
 // 產品列表改為「純文字列表模式」（不放照片）
+// 前台產品列表（恢復帶有小圖的卡片格狀模式）
 function renderProducts() {
   const t = langData[currentLang];
   const kw = (document.getElementById("searchInput").value || "").trim().toLowerCase();
@@ -235,16 +236,15 @@ function renderProducts() {
     return;
   }
 
-  container.className = "product-list-text-mode"; // 純文字清單樣式
+  container.className = "product-grid"; // 恢復格狀卡片排版
   container.innerHTML = filtered.map(p => `
-    <div class="product-text-row" onclick="showProductDetail('${p.id}')">
-      <div class="prod-row-main">
-        <span class="prod-row-tag">[${p.brand || ''} / ${p.category || ''} - ${p.sport || '不分'}]</span>
-        <span class="prod-row-name">${p.name}</span>
-      </div>
-      <div class="prod-row-right">
-        ${p.specs ? `<span class="prod-row-specs">${p.specs}</span>` : ''}
-        ${p.price ? `<span class="prod-row-price">${p.price}</span>` : ''}
+    <div class="product-card" onclick="showProductDetail('${p.id}')">
+      <div class="product-img-wrap"><img src="${p.image}" alt="${p.name}" loading="lazy"></div>
+      <div class="product-body">
+        <div class="product-brand">${p.brand || ''} / ${p.category || ''} [${p.sport || '不分'}]</div>
+        <div class="product-name">${p.name}</div>
+        ${p.specs ? `<div class="product-specs-preview">${p.specs}</div>` : ''}
+        ${p.price ? `<div class="product-price">${p.price}</div>` : ''}
       </div>
     </div>
   `).join("");
