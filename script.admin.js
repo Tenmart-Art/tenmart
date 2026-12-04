@@ -46,6 +46,10 @@ function renderSelectOptions() {
 
   document.getElementById("admCategory").innerHTML = categories.map(c => `<option value="${c}">${c}</option>`).join("") +
     `<option value="__NEW__">+ 新增自訂類別...</option>`;
+
+  document.getElementById("bannerProduct").innerHTML =
+    `<option value="">不指定（點擊前往全部商品）</option>` +
+    siteData.products.map(p => `<option value="product:${p.id}">[${p.brand || ''} / ${p.category || ''}] ${p.name}</option>`).join("");
 }
 
 async function postApi(payload) {
@@ -76,7 +80,7 @@ function fileToBase64(file) {
   });
 }
 
-// 1. 上架產品（上傳小圖 + 介紹圖片）
+// 1. 上架產品（上傳小圖 + 介紹圖片 -> 寫入 Google Sheets）
 async function submitProductWithUpload() {
   const brand = document.getElementById("admBrand").value;
   const catSelect = document.getElementById("admCategory").value;
@@ -119,7 +123,7 @@ async function submitProductWithUpload() {
     });
     if (!detailRes.success) throw new Error(detailRes.message || "產品介紹圖片上傳失敗");
 
-    btn.textContent = "⏳ (3/3) 正在寫入產品資料表...";
+    btn.textContent = "⏳ (3/3) 正在寫入 Google Sheets...";
     const saveRes = await postApi({
       action: "saveProduct",
       data: {
@@ -135,7 +139,7 @@ async function submitProductWithUpload() {
     });
 
     if (saveRes.success) {
-      alert(`✅ 上架成功！兩張圖片皆已存入 Drive「${brand}/${category}」資料夾。`);
+      alert(`✅ 上架成功！已寫入 Google Sheets，圖片存入 Drive「${brand}/${category}」資料夾。`);
       document.getElementById("admName").value = "";
       document.getElementById("admNewCategory").value = "";
       thumbInput.value = "";
@@ -149,6 +153,32 @@ async function submitProductWithUpload() {
   } finally {
     btn.disabled = false;
     btn.textContent = "上傳圖片並儲存產品";
+  }
+}
+
+// 一鍵將產品加入或移出首頁輪播 Banner
+async function toggleProductBanner(productId, existingBannerId) {
+  if (existingBannerId) {
+    if (!confirm("確定要將此產品從首頁輪播 Banner 移除嗎？")) return;
+    const res = await postApi({ action: "deleteById", sheet: "Banners", id: existingBannerId });
+    if (res && res.success) fetchData();
+    return;
+  }
+
+  const p = siteData.products.find(item => String(item.id) === String(productId));
+  if (!p) return;
+
+  const res = await postApi({
+    action: "saveBanner",
+    data: {
+      image: p.image || "",
+      title: p.name || "",
+      link: "product:" + p.id
+    }
+  });
+  if (res && res.success) {
+    alert(`✅ 已將「${p.name}」加入首頁輪播 Banner！`);
+    fetchData();
   }
 }
 
@@ -248,7 +278,10 @@ async function submitNewsWithImage() {
 // 3. 首頁輪播圖上傳
 async function submitBannerWithUpload() {
   const title = document.getElementById("bannerTitle").value.trim();
-  const link = document.getElementById("bannerLink").value.trim();
+  const selectedProd = document.getElementById("bannerProduct").value;
+  const customLink = document.getElementById("bannerLink").value.trim();
+  const finalLink = selectedProd || customLink;
+
   const fileInput = document.getElementById("bannerFile");
   if (!fileInput.files.length) return alert("請先選擇輪播照片！");
 
@@ -267,11 +300,12 @@ async function submitBannerWithUpload() {
 
     const saveRes = await postApi({
       action: "saveBanner",
-      data: { image: uploadRes.imageUrl, title, link }
+      data: { image: uploadRes.imageUrl, title, link: finalLink }
     });
     if (saveRes.success) {
       alert("✅ 輪播圖已上架！");
       document.getElementById("bannerTitle").value = "";
+      document.getElementById("bannerProduct").value = "";
       document.getElementById("bannerLink").value = "";
       fileInput.value = "";
       fetchData();
@@ -327,13 +361,37 @@ async function submitDealer() {
   }
 }
 
+function getBannerLinkLabel(link) {
+  if (!link) return "全部商品";
+  if (link.startsWith("product:")) {
+    const pid = link.replace("product:", "");
+    const p = siteData.products.find(item => String(item.id) === pid);
+    return p ? `連動產品：${p.name}` : "連動產品（已刪除）";
+  }
+  return "外部連結";
+}
+
 function renderAdminLists() {
-  document.getElementById("admProductList").innerHTML = siteData.products.map(p => `
-    <div class="admin-list-item">
-      <span><strong>[${p.brand} / ${p.category}]</strong> ${p.name}</span>
-      <button class="btn-del" onclick="deleteItem('Products', '${p.id}')">刪除</button>
-    </div>
-  `).join("") || "<p class='empty-pad'>尚無產品資料</p>";
+  const banners = siteData.banners || [];
+
+  document.getElementById("admProductList").innerHTML = siteData.products.map(p => {
+    const linkedBanner = banners.find(b => String(b.link) === "product:" + String(p.id));
+    const isBanner = Boolean(linkedBanner);
+    return `
+      <div class="admin-list-item">
+        <span class="adm-prod-info">
+          <img src="${p.image || ''}" class="adm-thumb" alt="">
+          <span><strong>[${p.brand} / ${p.category}]</strong> ${p.name}</span>
+        </span>
+        <div class="list-item-actions">
+          <button class="btn-banner ${isBanner ? 'active' : ''}" onclick="toggleProductBanner('${p.id}', '${isBanner ? linkedBanner.id : ''}')">
+            ${isBanner ? '★ 已在輪播' : '☆ 加入 Banner'}
+          </button>
+          <button class="btn-del" onclick="deleteItem('Products', '${p.id}')">刪除</button>
+        </div>
+      </div>
+    `;
+  }).join("") || "<p class='empty-pad'>尚無產品資料</p>";
 
   document.getElementById("admNewsList").innerHTML = siteData.news.map(n => `
     <div class="admin-list-item">
@@ -359,11 +417,14 @@ function renderAdminLists() {
     </div>
   `).join("") || "<p class='empty-pad'>尚無經銷商資料</p>";
 
-  document.getElementById("admBannerList").innerHTML = (siteData.banners || []).map(b => `
+  document.getElementById("admBannerList").innerHTML = banners.map(b => `
     <div class="admin-list-item">
-      <span style="display:flex;align-items:center;gap:10px;">
+      <span class="adm-prod-info">
         <img src="${b.image}" style="width:72px;height:36px;object-fit:cover;border-radius:4px;">
-        <strong>${b.title || '未命名輪播圖'}</strong>
+        <span>
+          <strong>${b.title || '未命名輪播圖'}</strong>
+          <small style="display:block;color:#64748b;">${getBannerLinkLabel(b.link)}</small>
+        </span>
       </span>
       <button class="btn-del" onclick="deleteItem('Banners', '${b.id}')">刪除</button>
     </div>
