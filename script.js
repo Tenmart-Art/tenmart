@@ -254,7 +254,12 @@ function renderRegionOptions() {
   document.getElementById("regionFilter").innerHTML =
     `<option value="ALL">全部地區</option>` + regions.map(r => `<option value="${r}">${r}</option>`).join("");
 }
-
+function goAdmin() {
+  const pwd = prompt('請輸入後台管理密碼');
+  if (!pwd) return;
+  sessionStorage.setItem('adminPwd', pwd);
+  location.href = 'admin.html';
+}
 function renderDealers() {
   const region = document.getElementById("regionFilter").value;
   const list = siteData.dealers.filter(d => region === "ALL" || d.region === region);
