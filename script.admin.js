@@ -1,3 +1,10 @@
+window.addEventListener('DOMContentLoaded', () => {
+  const pwd = sessionStorage.getItem('adminPwd');
+  if (!pwd) { location.href = 'index.html'; return; }
+  document.getElementById('adminPwd').value = pwd;
+  fetchData();
+});
+
 const API_URL = "https://script.google.com/macros/s/AKfycbxIKermRZvjIvGkd4IiuHUQqGbHC4x4AHkcqzXlBNlmBwviaHzYNxNROwzObM0jfiY2/exec";
 
 let siteData = { settings: [], products: [], dealers: [], news: [], banners: [] };
