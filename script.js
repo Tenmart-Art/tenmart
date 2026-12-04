@@ -6,7 +6,6 @@ let currentCategory = "ALL";
 let currentSport = "ALL";
 let currentLang = "zh";
 
-// 🌍 中英文對照表
 const langData = {
   zh: {
     title: "TENMART 天麥企業｜專業運動用品型錄",
@@ -58,11 +57,18 @@ const langData = {
   }
 };
 
-window.onload = () => {
-  fetchData();
-};
+window.onload = () => { fetchData(); };
 
-// 🌐 中英文切換函式
+// 點擊 © 需輸入密碼才能進後台
+function checkAdminPassword() {
+  const pwd = prompt("請輸入管理員密碼：");
+  if (pwd === "tenmart2026") {
+    window.location.href = "admin.html";
+  } else if (pwd !== null) {
+    alert("密碼錯誤！");
+  }
+}
+
 function toggleLang() {
   currentLang = currentLang === "zh" ? "en" : "zh";
   document.getElementById("langBtn").innerText = currentLang === "zh" ? "EN" : "繁中";
@@ -185,8 +191,10 @@ function startAutoSlide() {
 function renderSidebarMenus() {
   const t = langData[currentLang];
   const brands = [...new Set([...siteData.settings.filter(s => s.type === "brand").map(s => s.name), ...siteData.products.map(p => p.brand)])].filter(Boolean);
-  const categories = ["球拍", "球線", "配件"];
-  const sports = ["不分", "網球", "壁球"];
+  
+  // 從 settings 或預設清單抓取類別與運動項目
+  const categories = [...new Set([...["球拍", "球線", "配件"], ...siteData.settings.filter(s => s.type === "category").map(s => s.name)])];
+  const sports = [...new Set([...["不分", "網球", "壁球"], ...siteData.settings.filter(s => s.type === "sport" || s.type === "運動").map(s => s.name)])];
 
   document.getElementById("sportMenu").innerHTML =
     `<li><button class="${currentSport === 'ALL' ? 'active' : ''}" onclick="selectSport('ALL')">${t.allSports}</button></li>` +
@@ -206,13 +214,13 @@ function selectSport(sport) { currentSport = sport; showSection("products"); ren
 function selectBrand(brand) { currentBrand = brand; showSection("products"); renderProducts(); }
 function onSearchInput() { showSection("products"); renderProducts(); }
 
+// 產品列表改為「純文字列表模式」（不放照片）
 function renderProducts() {
   const t = langData[currentLang];
   const kw = (document.getElementById("searchInput").value || "").trim().toLowerCase();
   const container = document.getElementById("productContainer");
 
   const filtered = siteData.products.filter(p => {
-    // 過濾未上架（hidden）的商品
     if (p.status && p.status === "hidden") return false;
     const matchBrand = currentBrand === "ALL" || p.brand === currentBrand;
     const matchCat = currentCategory === "ALL" || p.category === currentCategory;
@@ -227,14 +235,16 @@ function renderProducts() {
     return;
   }
 
-  container.className = "product-grid";
+  container.className = "product-list-text-mode"; // 純文字清單樣式
   container.innerHTML = filtered.map(p => `
-    <div class="product-card" onclick="showProductDetail('${p.id}')">
-      <div class="product-img-wrap"><img src="${p.image}" alt="${p.name}" loading="lazy"></div>
-      <div class="product-body">
-        <div class="product-brand">${p.brand || ''} / ${p.category || ''} [${p.sport || '不分'}]</div>
-        <div class="product-name">${p.name}</div>
-        ${p.price ? `<div class="product-price">${p.price}</div>` : ''}
+    <div class="product-text-row" onclick="showProductDetail('${p.id}')">
+      <div class="prod-row-main">
+        <span class="prod-row-tag">[${p.brand || ''} / ${p.category || ''} - ${p.sport || '不分'}]</span>
+        <span class="prod-row-name">${p.name}</span>
+      </div>
+      <div class="prod-row-right">
+        ${p.specs ? `<span class="prod-row-specs">${p.specs}</span>` : ''}
+        ${p.price ? `<span class="prod-row-price">${p.price}</span>` : ''}
       </div>
     </div>
   `).join("");
@@ -260,7 +270,6 @@ function showProductDetail(id) {
       ${p.price ? `<div class="price-highlight" style="margin-top:6px;font-size:1.1rem;font-weight:700;color:var(--accent);">${p.price}</div>` : ''}
     </div>
     
-    <!-- LINE 快速詢問按鈕 -->
     <div class="product-inquiry-bar" style="margin: 16px 0; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 12px 16px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
       <span style="font-weight: 600; color: #166534;">${t.inquiryPrompt}</span>
       <a href="${lineInquiryUrl}" target="_blank" style="background: #06c755; color: #fff; padding: 8px 16px; border-radius: 20px; font-weight: 700; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 6px;">
