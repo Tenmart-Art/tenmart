@@ -8,9 +8,9 @@
 </head>
 <body>
 
-  <header>
-    <div class="nav-container">
-      <a href="index.html" class="logo">
+  <header class="hero-header">
+    <div class="header-inner">
+      <a href="index.html" class="logo-left">
         <img src="log.gif" alt="TENMART 天麥企業" class="logo-img">
       </a>
       <a href="index.html" class="btn-back-site">← 返回前台網站</a>
@@ -60,7 +60,7 @@
       </div>
       <button class="btn-submit" id="btnSaveProduct" onclick="submitProductWithUpload()">上傳圖片並儲存產品</button>
 
-      <h4 class="admin-subtitle">已上架產品列表</h4>
+      <h4 class="admin-subtitle">已上架產品列表（可一鍵加入首頁 Banner）</h4>
       <div id="admProductList" class="admin-list-box">載入中...</div>
     </div>
 
@@ -131,16 +131,22 @@
       <div id="admDealerList" class="admin-list-box">載入中...</div>
     </div>
 
-    <!-- 分頁 4：首頁輪播圖管理 -->
+    <!-- 分頁 4：首頁輪播圖管理（可單獨上傳橫幅並指定連動產品） -->
     <div id="tab-banner" class="admin-tab-content" style="display: none;">
-      <h4 class="section-subhead">上傳首頁自動輪播照片（建議橫式寬圖，如 1200×400）</h4>
+      <h4 class="section-subhead">上傳首頁自動輪播照片（建議橫式寬圖，如 1200×500）</h4>
       <div class="form-grid">
         <div class="form-group">
           <label>圖片標題（選填）</label>
           <input type="text" id="bannerTitle" placeholder="例如：2026 新品上市">
         </div>
         <div class="form-group">
-          <label>點擊跳轉網址（選填）</label>
+          <label>點擊後連動的產品（選填）</label>
+          <select id="bannerProduct">
+            <option value="">不指定（點擊前往全部商品）</option>
+          </select>
+        </div>
+        <div class="form-group form-full">
+          <label>或輸入外部網址（若未選上方產品時生效，選填）</label>
           <input type="text" id="bannerLink" placeholder="例如：https://...">
         </div>
         <div class="form-group form-full">
