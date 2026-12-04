@@ -3,15 +3,36 @@ const API_URL = "https://script.google.com/macros/s/AKfycbxIKermRZvjIvGkd4IiuHUQ
 let siteData = { settings: [], products: [], dealers: [], news: [], banners: [] };
 let currentBrand = "ALL";
 let currentCategory = "ALL";
-const defaultCategories = ["球拍", "球線", "配件"];
+let currentSport = "ALL";
+let currentLang = "zh";
 
-window.onload = () => fetchData();
+const langData = {
+  zh: { title: "TENMART 天麥企業｜專業運動用品型錄", products: "產品介紹", dealers: "經銷據點", search: "輸入品名、品牌或類別查詢...", allProd: "全部商品", brandTitle: "代理品牌", catTitle: "產品類別", sportTitle: "運動項目", back: "← 返回產品列表" },
+  en: { title: "TENMART Sports Catalog", products: "Products", dealers: "Dealers", search: "Search products, brands...", allProd: "All Products", brandTitle: "Brands", catTitle: "Categories", sportTitle: "Sports", back: "← Back to List" }
+};
+
+window.onload = () => { fetchData(); };
+
+function toggleLang() {
+  currentLang = currentLang === "zh" ? "en" : "zh";
+  document.getElementById("langBtn").innerText = currentLang === "zh" ? "EN" : "繁中";
+  updateTexts();
+  renderProducts();
+}
+
+function updateTexts() {
+  const t = langData[currentLang];
+  document.title = t.title;
+  document.getElementById("navProductsBtn").innerText = t.products;
+  document.getElementById("navDealersBtn").innerText = t.dealers;
+  document.getElementById("searchInput").placeholder = t.search;
+  document.getElementById("searchAllText").innerText = t.allProd;
+}
 
 function toggleSearchBox() {
   const bar = document.getElementById("topSearchBar");
-  const isOpening = bar.classList.contains("hidden");
   bar.classList.toggle("hidden");
-  if (isOpening) {
+  if (!bar.classList.contains("hidden")) {
     showSection("products");
     document.getElementById("searchInput").focus();
   }
@@ -21,6 +42,7 @@ function goToAllProducts() {
   document.getElementById("searchInput").value = "";
   currentBrand = "ALL";
   currentCategory = "ALL";
+  currentSport = "ALL";
   document.getElementById("topSearchBar").classList.add("hidden");
   showSection("products");
   renderSidebarMenus();
@@ -45,11 +67,10 @@ async function fetchData() {
     renderRegionOptions();
     renderDealers();
   } catch (err) {
-    document.getElementById("bannerSlider").innerHTML = "<div class='loader'>資料載入失敗，請確認 Apps Script 部署權限設為「任何人」。</div>";
+    console.error(err);
   }
 }
 
-// ================= 首頁輪播 Banner =================
 let currentSlide = 0;
 let slideTimer = null;
 
@@ -57,35 +78,25 @@ function renderBanners() {
   const banners = siteData.banners || [];
   const slider = document.getElementById("bannerSlider");
   if (!banners.length) {
-    slider.innerHTML = "<div class='loader'>尚無輪播圖片，請至後台「首頁輪播圖」上傳，或於產品列表加入 Banner。</div>";
+    slider.innerHTML = "<div class='loader'>尚無輪播圖片</div>";
     return;
   }
-
   slider.innerHTML = banners.map((b, i) => `
     <div class="banner-slide ${i === 0 ? 'active' : ''}" onclick="onBannerClick('${String(b.link || '').replace(/'/g, "\\'")}')">
-      <img src="${b.image}" alt="${b.title || '最新消息'}">
+      <img src="${b.image}" alt="${b.title || ''}">
     </div>
   `).join("");
-
   document.getElementById("bannerDots").innerHTML = banners.map((_, i) => `
     <span class="dot ${i === 0 ? 'active' : ''}" onclick="event.stopPropagation(); goToSlide(${i})"></span>
   `).join("");
-
   startAutoSlide();
 }
 
 function onBannerClick(link) {
   if (link && link.startsWith("product:")) {
     const prodId = link.replace("product:", "").trim();
-    const exists = siteData.products.some(p => String(p.id) === prodId);
-    if (exists) {
-      showSection("products");
-      showProductDetail(prodId);
-      return;
-    }
-  }
-  if (link && link.startsWith("http")) {
-    window.open(link, "_blank");
+    showSection("products");
+    showProductDetail(prodId);
     return;
   }
   goToAllProducts();
@@ -110,78 +121,56 @@ function startAutoSlide() {
   slideTimer = setInterval(() => goToSlide(currentSlide + 1), 4000);
 }
 
-// ================= 產品查詢頁與單一產品介紹頁 =================
 function renderSidebarMenus() {
-  const brands = [...new Set([
-    ...siteData.settings.filter(s => s.type === "brand").map(s => s.name),
-    ...siteData.products.map(p => p.brand)
-  ])].filter(Boolean);
+  const brands = [...new Set([...siteData.settings.filter(s => s.type === "brand").map(s => s.name), ...siteData.products.map(p => p.brand)])].filter(Boolean);
+  const categories = ["球拍", "球線", "配件"];
+  const sports = ["不分", "網球", "壁球"];
 
-  const categories = [...new Set([
-    //...defaultCategories,
-    ...siteData.settings.filter(s => s.type === "category").map(s => s.name),
-    ...siteData.products.map(p => p.category)
-  ])].filter(Boolean);
+  document.getElementById("sportMenu").innerHTML =
+    `<li><button class="${currentSport === 'ALL' ? 'active' : ''}" onclick="selectSport('ALL')">${currentLang === 'zh' ? '全部運動' : 'All Sports'}</button></li>` +
+    sports.map(s => `<li><button class="${currentSport === s ? 'active' : ''}" onclick="selectSport('${s}')">${s}</button></li>`).join("");
 
   document.getElementById("categoryMenu").innerHTML =
-    `<li><button class="${currentCategory === 'ALL' ? 'active' : ''}" onclick="selectCategory('ALL')">全部類別</button></li>` +
+    `<li><button class="${currentCategory === 'ALL' ? 'active' : ''}" onclick="selectCategory('ALL')">${currentLang === 'zh' ? '全部類別' : 'All Categories'}</button></li>` +
     categories.map(c => `<li><button class="${currentCategory === c ? 'active' : ''}" onclick="selectCategory('${c}')">${c}</button></li>`).join("");
 
   document.getElementById("brandMenu").innerHTML =
-    `<li><button class="${currentBrand === 'ALL' ? 'active' : ''}" onclick="selectBrand('ALL')">全部品牌</button></li>` +
+    `<li><button class="${currentBrand === 'ALL' ? 'active' : ''}" onclick="selectBrand('ALL')">${currentLang === 'zh' ? '全部品牌' : 'All Brands'}</button></li>` +
     brands.map(b => `<li><button class="${currentBrand === b ? 'active' : ''}" onclick="selectBrand('${b}')">${b}</button></li>`).join("");
 }
 
-function selectCategory(cat) {
-  currentCategory = cat;
-  showSection("products");
-  renderSidebarMenus();
-  renderProducts();
-}
-
-function selectBrand(brand) {
-  currentBrand = brand;
-  showSection("products");
-  renderSidebarMenus();
-  renderProducts();
-}
-
-function onSearchInput() {
-  showSection("products");
-  renderProducts();
-}
+function selectCategory(cat) { currentCategory = cat; showSection("products"); renderProducts(); }
+function selectSport(sport) { currentSport = sport; showSection("products"); renderProducts(); }
+function selectBrand(brand) { currentBrand = brand; showSection("products"); renderProducts(); }
+function onSearchInput() { showSection("products"); renderProducts(); }
 
 function renderProducts() {
   const kw = (document.getElementById("searchInput").value || "").trim().toLowerCase();
   const container = document.getElementById("productContainer");
 
-  const bText = currentBrand === "ALL" ? "全部品牌" : currentBrand;
-  const cText = currentCategory === "ALL" ? "全部類別" : currentCategory;
-  document.getElementById("breadcrumb").innerText = kw ? `產品查詢 > 搜尋：「${kw}」` : `產品查詢 > ${cText} > ${bText}`;
-
   const filtered = siteData.products.filter(p => {
     if (p.status && p.status !== "active") return false;
     const matchBrand = currentBrand === "ALL" || p.brand === currentBrand;
     const matchCat = currentCategory === "ALL" || p.category === currentCategory;
-    const text = `${p.name} ${p.brand} ${p.category}`.toLowerCase();
-    return matchBrand && matchCat && (!kw || text.includes(kw));
+    const matchSport = currentSport === "ALL" || p.sport === currentSport || p.sport === "不分";
+    const text = `${p.name} ${p.brand} ${p.category} ${p.specs} ${p.price}`.toLowerCase();
+    return matchBrand && matchCat && matchSport && (!kw || text.includes(kw));
   });
 
-  if (filtered.length === 0) {
+  if (!filtered.length) {
     container.className = "loader";
-    container.innerHTML = "找不到符合條件的產品。";
+    container.innerHTML = currentLang === 'zh' ? "找不到符合條件的產品。" : "No products found.";
     return;
   }
 
   container.className = "product-grid";
   container.innerHTML = filtered.map(p => `
     <div class="product-card" onclick="showProductDetail('${p.id}')">
-      <div class="product-img-wrap">
-        <img src="${p.image || 'https://via.placeholder.com/300x300?text=No+Image'}" alt="${p.name}" loading="lazy">
-      </div>
+      <div class="product-img-wrap"><img src="${p.image}" alt="${p.name}" loading="lazy"></div>
       <div class="product-body">
-        <div class="product-brand">${p.brand || ''} / ${p.category || ''}</div>
+        <div class="product-brand">${p.brand || ''} / ${p.category || ''} [${p.sport || '不分'}]</div>
         <div class="product-name">${p.name}</div>
+        ${p.price ? `<div class="product-price">${p.price}</div>` : ''}
       </div>
     </div>
   `).join("");
@@ -191,7 +180,7 @@ function showProductDetail(id) {
   const p = siteData.products.find(item => String(item.id) === String(id));
   if (!p) return;
 
-  document.getElementById("breadcrumb").innerText = `產品介紹 > ${p.category || ''} > ${p.name}`;
+  document.getElementById("breadcrumb").innerText = `產品介紹 > ${p.category} > ${p.name}`;
   document.getElementById("productListView").classList.add("hidden");
   document.getElementById("productDetailView").classList.remove("hidden");
 
@@ -199,12 +188,12 @@ function showProductDetail(id) {
 
   document.getElementById("productDetailContent").innerHTML = `
     <div class="detail-header">
-      <span class="detail-tag">${p.brand || ''} / ${p.category || ''}</span>
+      <span class="detail-tag">${p.brand} / ${p.category} [${p.sport || '不分'}]</span>
       <h1 class="classic-detail-title">${p.name}</h1>
+      ${p.price ? `<div class="price-highlight" style="margin-top:6px;">${p.price}</div>` : ''}
     </div>
-    <div class="detail-intro-wrap">
-      <img src="${introImg || 'https://via.placeholder.com/800x600?text=No+Image'}" alt="${p.name}">
-    </div>
+    ${p.specs ? `<div class="detail-specs-box" style="background:#f8fafc;padding:12px;border-left:4px solid var(--primary);margin-bottom:16px;"><strong>規格說明：</strong><p style="white-space:pre-line;margin-top:4px;">${p.specs}</p></div>` : ''}
+    <div class="detail-intro-wrap"><img src="${introImg}" alt="${p.name}"></div>
   `;
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -214,16 +203,12 @@ function backToList() {
   document.getElementById("productListView").classList.remove("hidden");
 }
 
-// ================= 最新消息與經銷商 =================
 function renderNews() {
   const el = document.getElementById("newsContainer");
-  if (!siteData.news.length) {
-    el.innerHTML = "<p class='loader'>目前無最新消息</p>";
-    return;
-  }
+  if (!siteData.news.length) { el.innerHTML = "<p class='loader'>目前無最新消息</p>"; return; }
   el.innerHTML = siteData.news.map(n => `
     <div class="news-item" onclick="showNewsDetail('${n.id}')">
-      ${n.image ? `<img class="news-thumb" src="${n.image}" alt="${n.title}" loading="lazy">` : ''}
+      ${n.image ? `<img class="news-thumb" src="${n.image}">` : ''}
       <div>
         <div class="news-date">${String(n.date).split('T')[0]}</div>
         <div class="news-title">${n.title}</div>
@@ -237,56 +222,22 @@ function showNewsDetail(id) {
   const n = siteData.news.find(item => String(item.id) === String(id));
   if (!n) return;
   document.getElementById("newsModalContent").innerHTML = `
-    ${n.image ? `<div class="modal-img-wrap"><img src="${n.image}" alt="${n.title}"></div>` : ''}
+    ${n.image ? `<div class="modal-img-wrap"><img src="${n.image}"></div>` : ''}
     <div class="news-date">${String(n.date).split('T')[0]}</div>
-    <h2 class="modal-news-title">${n.title}</h2>
-    <p class="modal-news-body">${n.content || ''}</p>
+    <h2 style="margin:6px 0 12px;color:var(--primary);">${n.title}</h2>
+    <p style="white-space:pre-line;">${n.content || ''}</p>
   `;
   document.getElementById("newsModal").style.display = "flex";
 }
-
-function closeNewsModal() {
-  document.getElementById("newsModal").style.display = "none";
-}
-
+function closeNewsModal() { document.getElementById("newsModal").style.display = "none"; }
 function renderRegionOptions() {
   const regions = [...new Set(siteData.dealers.map(d => d.region))].filter(Boolean);
-  document.getElementById("regionFilter").innerHTML =
-    `<option value="ALL">全部地區</option>` + regions.map(r => `<option value="${r}">${r}</option>`).join("");
-}
-
-async function goAdmin() {
-  const pwd = prompt("請輸入後台管理密碼");
-  if (!pwd) return;
-  try {
-    const res = await fetch(API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ action: "checkAuth", password: pwd })
-    });
-    const json = await res.json();
-    if (json.success) {
-      sessionStorage.setItem("adminPwd", pwd);
-      location.href = "admin.html";
-    } else {
-      alert("密碼錯誤");
-    }
-  } catch (e) {
-    alert("連線失敗，請稍後再試");
-  }
+  document.getElementById("regionFilter").innerHTML = `<option value="ALL">全部地區</option>` + regions.map(r => `<option value="${r}">${r}</option>`).join("");
 }
 function renderDealers() {
   const region = document.getElementById("regionFilter").value;
   const list = siteData.dealers.filter(d => region === "ALL" || d.region === region);
   const el = document.getElementById("dealersContainer");
-  if (!list.length) {
-    el.innerHTML = "<p class='loader'>尚無經銷商資料</p>";
-    return;
-  }
-  el.innerHTML = list.map(d => `
-    <div class="dealer-item">
-      <strong>[${d.region}] ${d.name}</strong>
-      <div class="dealer-info">📞 ${d.phone} ｜ 📍 ${d.address}</div>
-    </div>
-  `).join("");
+  if (!list.length) { el.innerHTML = "<p class='loader'>尚無經銷商資料</p>"; return; }
+  el.innerHTML = list.map(d => `<div class="dealer-item"><strong>[${d.region}] ${d.name}</strong><div class="dealer-info">📞 ${d.phone} ｜ 📍 ${d.address}</div></div>`).join("");
 }
