@@ -254,11 +254,26 @@ function renderRegionOptions() {
   document.getElementById("regionFilter").innerHTML =
     `<option value="ALL">全部地區</option>` + regions.map(r => `<option value="${r}">${r}</option>`).join("");
 }
-function goAdmin() {
-  const pwd = prompt('請輸入後台管理密碼');
+
+async function goAdmin() {
+  const pwd = prompt("請輸入後台管理密碼");
   if (!pwd) return;
-  sessionStorage.setItem('adminPwd', pwd);
-  location.href = 'admin.html';
+  try {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "checkAuth", password: pwd })
+    });
+    const json = await res.json();
+    if (json.success) {
+      sessionStorage.setItem("adminPwd", pwd);
+      location.href = "admin.html";
+    } else {
+      alert("密碼錯誤");
+    }
+  } catch (e) {
+    alert("連線失敗，請稍後再試");
+  }
 }
 function renderDealers() {
   const region = document.getElementById("regionFilter").value;
