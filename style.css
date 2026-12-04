@@ -36,6 +36,36 @@ a { text-decoration: none; color: inherit; }
 .lang-btn { background: #0284c7; }
 .lang-btn:hover { background: #0369a1; }
 
+/* 頂部橫幅：滿版延伸與高度放大 */
+.hero-header {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  background: #ffffff;          /* 若你的 log.gif 是白底，可保持純白；若 log.gif 有自帶背景圖，這裡會完美向右延伸 */
+  border-bottom: 3px solid #0f2942;
+  z-index: 100;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+
+.header-inner {
+  width: 100%;                  /* 拔除原本的 max-width 限制，讓它滿版展開 */
+  margin: 0 auto;
+  padding: 10px 30px;           /* 左右保留適當的內距 */
+  min-height: 80px;             /* 讓高度放大 */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+/* 放大 Logo 尺寸 */
+.logo-img {
+  height: 68px;                 /* 放大 Logo 高度 */
+  width: auto;
+  max-width: none;              /* 解除限制，讓其自然向右延伸 */
+  object-fit: contain;
+  display: block;
+}
 
 /* 搜尋列 */
 .top-search-bar { position: absolute; top: calc(100% + 6px); right: 20px; background: #fff; border: 2px solid var(--primary); border-radius: 8px; padding: 6px 10px; display: flex; align-items: center; gap: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.16); z-index: 120; width: 360px; }
