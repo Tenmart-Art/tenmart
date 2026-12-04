@@ -1,7 +1,7 @@
 const API_URL = "https://script.google.com/macros/s/AKfycbxIKermRZvjIvGkd4IiuHUQqGbHC4x4AHkcqzXlBNlmBwviaHzYNxNROwzObM0jfiY2/exec";
 
 let siteData = { settings: [], products: [], dealers: [], news: [], banners: [] };
-const defaultCategories = ["球拍", "球線", "其他"];
+const defaultCategories = ["球拍", "球線","配件"];
 
 // ================= 登入檢查：沒密碼就回首頁 =================
 window.onload = () => {
@@ -67,7 +67,7 @@ function getAllBrands() {
 
 function getAllCategories() {
   return [...new Set([
-    ...defaultCategories,
+    //...defaultCategories,
     ...siteData.settings.filter(s => s.type === "category").map(s => s.name),
     ...siteData.products.map(p => p.category)
   ])].filter(Boolean);
