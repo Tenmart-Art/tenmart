@@ -23,7 +23,6 @@
       <button class="btn-reload" onclick="fetchData()">🔄 重新載入資料</button>
     </div>
 
-    <!-- 4 個頁籤平均分配 -->
     <div class="admin-tabs">
       <button class="tab-btn active" onclick="switchAdminTab('tab-product', this)">📦 產品上架與修改</button>
       <button class="tab-btn" onclick="switchAdminTab('tab-setting', this)">🏷️ 品牌與分類管理</button>
@@ -31,9 +30,7 @@
       <button class="tab-btn" onclick="switchAdminTab('tab-banner', this)">🖼️ 首頁輪播 Banner</button>
     </div>
 
-    <!-- 分頁 1：上架與編輯產品 -->
     <div id="tab-product" class="admin-tab-content">
-      
       <div id="productEditBanner" class="edit-banner hidden">
         <span>✏️ 目前正在修改商品：<strong id="editingProductTitle"></strong></span>
         <button type="button" class="btn-cancel-edit" onclick="resetProductForm()">取消修改</button>
@@ -47,27 +44,16 @@
         <div class="form-group">
           <label>1. 選擇代理品牌 (Brand) *</label>
           <select id="admBrand"></select>
-          <small class="form-tip">若選單沒有該品牌，請至上方「品牌與分類管理」新增。</small>
         </div>
 
         <div class="form-group">
           <label>2. 選擇產品類別 (Category) *</label>
-          <select id="admCategory" onchange="toggleNewCatInput()">
-            <option value="球拍">球拍</option>
-            <option value="球線">球線</option>
-            <option value="配件">配件</option>
-            <option value="__NEW__">+ 擴充自訂類別...</option>
-          </select>
-          <input type="text" id="admNewCategory" class="new-cat-input" placeholder="請輸入新類別名稱">
+          <select id="admCategory"></select>
         </div>
 
         <div class="form-group">
           <label>3. 選擇運動項目 (Sport) *</label>
-          <select id="admSport">
-            <option value="不分">不分運動 (General)</option>
-            <option value="網球">網球 (Tennis)</option>
-            <option value="壁球">壁球 (Squash)</option>
-          </select>
+          <select id="admSport"></select>
         </div>
 
         <div class="form-group">
@@ -77,63 +63,61 @@
 
         <div class="form-group form-full">
           <label>5. 產品名稱 (Product Name) *</label>
-          <input type="text" id="admName" placeholder="例如：Tecnifibre T-FIGHT 300 ISOFLEX 專業網球拍">
+          <input type="text" id="admName" placeholder="例如：Tecnifibre T-FIGHT 300">
         </div>
 
         <div class="form-group">
-          <label>6. 產品列表小圖 (建議 600x600px)</label>
+          <label>6. 產品列表小圖 (選填)</label>
           <input type="file" id="admImageFile" accept="image/*">
-          <small class="form-tip">修改時若未重新選擇，將自動保留原圖片。</small>
         </div>
 
         <div class="form-group">
-          <label>7. 產品詳細介紹大圖 (建議寬 800-1200px)</label>
+          <label>7. 產品詳細介紹大圖 (選填)</label>
           <input type="file" id="admDetailImageFile" accept="image/*">
-          <small class="form-tip">客人點擊商品後看到的純圖式介紹頁。</small>
         </div>
 
         <div class="form-group form-full">
-          <label>8. 詳細產品規格說明 (Specs - 規格、重量、材質等)</label>
-          <textarea id="admSpecs" rows="3" placeholder="例如：材質：高彈性碳纖維 / 重量：300g / 拍面：98 sq.in..."></textarea>
+          <label>8. 詳細產品規格說明 (Specs)</label>
+          <textarea id="admSpecs" rows="3" placeholder="例如：重量 300g / 拍面 98 sq.in..."></textarea>
         </div>
 
         <div class="form-group form-full">
           <label>9. 上架狀態 (Status)</label>
           <label style="display:flex; align-items:center; gap:8px; margin-top:6px; cursor:pointer;">
             <input type="checkbox" id="admStatus" checked style="width:18px; height:18px;">
-            <span>在前台顯示此商品（若取消勾選則暫時隱藏，不需刪除整筆資料）</span>
+            <span>在前台顯示此商品</span>
           </label>
         </div>
       </div>
       
       <button class="btn-submit" id="btnSaveProduct" onclick="submitProductWithUpload()">💾 確認儲存並寫入 Google Sheets</button>
 
-      <h4 class="admin-subtitle">📋 已上架商品清單（可點擊「編輯」修改內容，或一鍵加入首頁 Banner）</h4>
+      <h4 class="admin-subtitle">📋 已上架商品清單</h4>
       <div id="admProductList" class="admin-list-box">載入中...</div>
     </div>
 
-    <!-- 分頁 2：品牌與類別管理 -->
+    <!-- 分頁 2：品牌與分類管理（包含運動項目） -->
     <div id="tab-setting" class="admin-tab-content" style="display: none;">
-      <h4 class="section-subhead">新增代理品牌或商品類別</h4>
+      <h4 class="section-subhead">新增品牌、類別或運動項目</h4>
       <div class="form-grid">
         <div class="form-group">
           <label>設定類型</label>
           <select id="setType">
             <option value="brand">品牌 (Brand)</option>
             <option value="category">類別 (Category)</option>
+            <option value="sport">運動項目 (Sport)</option>
           </select>
         </div>
         <div class="form-group">
           <label>名稱</label>
-          <input type="text" id="setName" placeholder="例如：Tecnifibre 或 護具">
+          <input type="text" id="setName" placeholder="例如：壁球、羽球或新品牌">
         </div>
       </div>
       <button class="btn-submit" onclick="submitSetting()">➕ 新增至系統</button>
-      <h4 class="admin-subtitle">現有品牌與類別清單</h4>
+      <h4 class="admin-subtitle">現有品牌、類別與運動項目清單</h4>
       <div id="admSettingList" class="admin-list-box mt-16">載入中...</div>
     </div>
 
-    <!-- 分頁 3：最新消息與經銷商 -->
     <div id="tab-other" class="admin-tab-content" style="display: none;">
       <h4 class="section-subhead">發布最新消息</h4>
       <div class="form-grid">
@@ -159,14 +143,13 @@
       <div id="admDealerList" class="admin-list-box">載入中...</div>
     </div>
 
-    <!-- 分頁 4：首頁輪播圖管理 -->
     <div id="tab-banner" class="admin-tab-content" style="display: none;">
       <h4 class="section-subhead">上傳首頁輪播圖 (建議 1200x500px)</h4>
       <div class="form-grid">
         <div class="form-group"><label>標題</label><input type="text" id="bannerTitle"></div>
         <div class="form-group">
           <label>點擊後連動指定產品</label>
-          <select id="bannerProduct"><option value="">不指定（點擊前往全部商品）</option></select>
+          <select id="bannerProduct"><option value="">不指定</option></select>
         </div>
         <div class="form-group form-full"><label>輪播照片 *</label><input type="file" id="bannerFile" accept="image/*"></div>
       </div>
