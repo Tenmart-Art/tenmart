@@ -382,7 +382,12 @@ function getBannerLinkLabel(link) {
   }
   return "外部連結";
 }
-
+async function renameSetting(type, oldName) {
+  const newName = prompt("修改名稱", oldName);
+  if (!newName || newName.trim() === oldName) return;
+  const res = await postApi({ action: "renameSetting", type, oldName, newName: newName.trim() });
+  if (res.success) fetchData();
+}
 function renderAdminLists() {
   const banners = siteData.banners || [];
 
