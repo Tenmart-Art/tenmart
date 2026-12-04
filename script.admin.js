@@ -44,7 +44,45 @@ function fileToBase64(file) {
   });
 }
 
+// 點擊列表的「編輯」按鈕，將產品資料帶回上方表單
+function editProductItem(id) {
+  const p = siteData.products.find(item => String(item.id) === String(id));
+  if (!p) return;
+
+  document.getElementById("editProductId").value = p.id;
+  document.getElementById("admBrand").value = p.brand || "";
+  document.getElementById("admCategory").value = p.category || "球拍";
+  document.getElementById("admSport").value = p.sport || "不分";
+  document.getElementById("admPrice").value = p.price || "";
+  document.getElementById("admName").value = p.name || "";
+  document.getElementById("admSpecs").value = p.specs || "";
+  
+  document.getElementById("existingThumbImage").value = p.image || "";
+  document.getElementById("existingDetailImage").value = p.description || "";
+
+  document.getElementById("editingProductTitle").textContent = p.name;
+  document.getElementById("productEditBanner").classList.remove("hidden");
+  document.getElementById("btnSaveProduct").textContent = "確認更新產品資料";
+  
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function resetProductForm() {
+  document.getElementById("editProductId").value = "";
+  document.getElementById("existingThumbImage").value = "";
+  document.getElementById("existingDetailImage").value = "";
+  document.getElementById("admName").value = "";
+  document.getElementById("admPrice").value = "";
+  document.getElementById("admSpecs").value = "";
+  document.getElementById("admImageFile").value = "";
+  document.getElementById("admDetailImageFile").value = "";
+  document.getElementById("productEditBanner").classList.add("hidden");
+  document.getElementById("btnSaveProduct").textContent = "上傳圖片並儲存產品";
+}
+
+// 支援新增或修改產品
 async function submitProductWithUpload() {
+  const id = document.getElementById("editProductId").value;
   const brand = document.getElementById("admBrand").value;
   const catSelect = document.getElementById("admCategory").value;
   const newCat = document.getElementById("admNewCategory").value.trim();
@@ -53,10 +91,14 @@ async function submitProductWithUpload() {
   const price = document.getElementById("admPrice").value.trim();
   const name = document.getElementById("admName").value.trim();
   const specs = document.getElementById("admSpecs").value.trim();
+
   const thumbInput = document.getElementById("admImageFile");
   const detailInput = document.getElementById("admDetailImageFile");
 
-  if (!brand || !name || !thumbInput.files.length || !detailInput.files.length) return alert("請完整填寫必填欄位與上傳兩張圖片！");
+  let thumbUrl = document.getElementById("existingThumbImage").value;
+  let detailUrl = document.getElementById("existingDetailImage").value;
+
+  if (!brand || !name) return alert("請填寫品牌與產品名稱！");
 
   const btn = document.getElementById("btnSaveProduct");
   btn.disabled = true;
@@ -64,14 +106,35 @@ async function submitProductWithUpload() {
   try {
     if (catSelect === "__NEW__" && newCat) await postApi({ action: "addSetting", type: "category", name: newCat });
 
-    const thumbRes = await postApi({ action: "uploadImage", data: { base64Data: await fileToBase64(thumbInput.files[0]), fileName: thumbInput.files[0].name, mimeType: thumbInput.files[0].type, brand, category } });
-    const detailRes = await postApi({ action: "uploadImage", data: { base64Data: await fileToBase64(detailInput.files[0]), fileName: detailInput.files[0].name, mimeType: detailInput.files[0].type, brand, category } });
+    // 若有重新選擇小圖則上傳
+    if (thumbInput.files.length > 0) {
+      btn.textContent = "⏳ 正在上傳產品小圖...";
+      const thumbRes = await postApi({ action: "uploadImage", data: { base64Data: await fileToBase64(thumbInput.files[0]), fileName: thumbInput.files[0].name, mimeType: thumbInput.files[0].type, brand, category } });
+      if (thumbRes.success) thumbUrl = thumbRes.imageUrl;
+    }
 
-    await postApi({ action: "saveProduct", data: { brand, category, sport, name, price, image: thumbRes.imageUrl, specs, description: detailRes.imageUrl, status: "active" } });
-    alert("✅ 產品上架成功！");
+    // 若有重新選擇詳細圖則上傳
+    if (detailInput.files.length > 0) {
+      btn.textContent = "⏳ 正在上傳產品詳細介紹圖...";
+      const detailRes = await postApi({ action: "uploadImage", data: { base64Data: await fileToBase64(detailInput.files[0]), fileName: detailInput.files[0].name, mimeType: detailInput.files[0].type, brand, category } });
+      if (detailRes.success) detailUrl = detailRes.imageUrl;
+    }
+
+    btn.textContent = "⏳ 正在儲存至 Google Sheets...";
+    await postApi({ 
+      action: "saveProduct", 
+      data: { id, brand, category, sport, name, price, image: thumbUrl, specs, description: detailUrl, status: "active" } 
+    });
+
+    alert(id ? "✅ 產品資料更新成功！" : "✅ 新產品上架成功！");
+    resetProductForm();
     fetchData();
-  } catch (err) { alert("❌ " + err.message); }
-  finally { btn.disabled = false; btn.textContent = "上傳圖片並儲存產品"; }
+  } catch (err) { 
+    alert("❌ 發生錯誤：" + err.message); 
+  } finally { 
+    btn.disabled = false; 
+    btn.textContent = "上傳圖片並儲存產品"; 
+  }
 }
 
 async function toggleProductBanner(productId, existingBannerId) {
@@ -117,11 +180,26 @@ async function deleteItem(sheet, id) {
 
 function renderAdminLists() {
   const banners = siteData.banners || [];
+  
+  // 產品列表加入「編輯」按鈕
   document.getElementById("admProductList").innerHTML = siteData.products.map(p => {
     const lb = banners.find(b => String(b.link) === "product:" + p.id);
-    return `<div class="admin-list-item"><span><strong>[${p.brand}/${p.category} - ${p.sport || '不分'}]</strong> ${p.name} ${p.price ? '('+p.price+')' : ''}</span><div><button class="btn-banner ${lb ? 'active' : ''}" onclick="toggleProductBanner('${p.id}', '${lb ? lb.id : ''}')">${lb ? '★ 已在輪播' : '☆ 加入 Banner'}</button><button class="btn-del" onclick="deleteItem('Products', '${p.id}')">刪除</button></div></div>`;
-  }).join("") || "尚無產品";
+    return `
+      <div class="admin-list-item">
+        <span class="adm-prod-info">
+          <img src="${p.image || ''}" class="adm-thumb" alt="">
+          <span><strong>[${p.brand}/${p.category} - ${p.sport || '不分'}]</strong> ${p.name} ${p.price ? '('+p.price+')' : ''}</span>
+        </span>
+        <div class="list-item-actions">
+          <button class="btn-banner ${lb ? 'active' : ''}" onclick="toggleProductBanner('${p.id}', '${lb ? lb.id : ''}')">${lb ? '★ 已在輪播' : '☆ 加入 Banner'}</button>
+          <button class="btn-edit" onclick="editProductItem('${p.id}')">編輯</button>
+          <button class="btn-del" onclick="deleteItem('Products', '${p.id}')">刪除</button>
+        </div>
+      </div>`;
+  }).join("") || "<p class='empty-pad'>尚無產品資料</p>";
 
-  document.getElementById("admSettingList").innerHTML = siteData.settings.map(s => `<div class="admin-list-item"><span>[${s.type}] ${s.name}</span><button class="btn-del" onclick="deleteSetting('${s.type}', '${s.name}')">刪除</button></div>`).join("") || "尚無設定";
-  document.getElementById("admBannerList").innerHTML = banners.map(b => `<div class="admin-list-item"><span><img src="${b.image}" width="60" style="vertical-align:middle;margin-right:10px;">${b.title || '輪播圖'}</span><button class="btn-del" onclick="deleteItem('Banners', '${b.id}')">刪除</button></div>`).join("") || "尚無輪播圖";
+  document.getElementById("admSettingList").innerHTML = siteData.settings.map(s => `<div class="admin-list-item"><span>[${s.type}] ${s.name}</span><button class="btn-del" onclick="deleteSetting('${s.type}', '${s.name}')">刪除</button></div>`).join("") || "<p class='empty-pad'>尚無設定</p>";
+  document.getElementById("admNewsList").innerHTML = siteData.news.map(n => `<div class="admin-list-item"><span>${n.title}</span><button class="btn-del" onclick="deleteItem('News', '${n.id}')">刪除</button></div>`).join("") || "<p class='empty-pad'>尚無消息</p>";
+  document.getElementById("admDealerList").innerHTML = siteData.dealers.map(d => `<div class="admin-list-item"><span>[${d.region}] ${d.name}</span><button class="btn-del" onclick="deleteItem('Dealers', '${d.id}')">刪除</button></div>`).join("") || "<p class='empty-pad'>尚無經銷商</p>";
+  document.getElementById("admBannerList").innerHTML = banners.map(b => `<div class="admin-list-item"><span><img src="${b.image}" width="60" style="vertical-align:middle;margin-right:10px;">${b.title || '輪播圖'}</span><button class="btn-del" onclick="deleteItem('Banners', '${b.id}')">刪除</button></div>`).join("") || "<p class='empty-pad'>尚無輪播圖</p>";
 }
