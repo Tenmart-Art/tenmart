@@ -7,18 +7,31 @@ const defaultCategories = ["球拍", "球線", "其他"];
 
 window.onload = () => fetchData();
 
-function toggleMobileMenu() {
-  document.getElementById("mainNav").classList.toggle("open");
+function toggleSearchBox() {
+  const bar = document.getElementById("topSearchBar");
+  const isOpening = bar.classList.contains("hidden");
+  bar.classList.toggle("hidden");
+  if (isOpening) {
+    showSection("products");
+    document.getElementById("searchInput").focus();
+  }
 }
 
-function closeMobileMenu() {
-  document.getElementById("mainNav").classList.remove("open");
+function goToAllProducts() {
+  document.getElementById("searchInput").value = "";
+  currentBrand = "ALL";
+  currentCategory = "ALL";
+  document.getElementById("topSearchBar").classList.add("hidden");
+  showSection("products");
+  renderSidebarMenus();
+  renderProducts();
 }
 
 function showSection(sec) {
   document.querySelectorAll(".content-section").forEach(el => el.classList.remove("active"));
   document.getElementById("sec-" + sec).classList.add("active");
   if (sec === "products") backToList();
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 async function fetchData() {
@@ -32,43 +45,56 @@ async function fetchData() {
     renderRegionOptions();
     renderDealers();
   } catch (err) {
-    document.getElementById("productContainer").innerHTML = "資料載入失敗，請確認 Apps Script 部署權限設為「任何人」。";
+    document.getElementById("bannerSlider").innerHTML = "<div class='loader'>資料載入失敗，請確認 Apps Script 部署權限設為「任何人」。</div>";
   }
 }
 
-// ================= 首頁自動輪播圖 =================
+// ================= 首頁輪播 Banner =================
 let currentSlide = 0;
 let slideTimer = null;
 
 function renderBanners() {
   const banners = siteData.banners || [];
-  const wrapper = document.getElementById("bannerWrapper");
+  const slider = document.getElementById("bannerSlider");
   if (!banners.length) {
-    wrapper.classList.add("hidden");
+    slider.innerHTML = "<div class='loader'>尚無輪播圖片，請至後台「首頁輪播圖」上傳，或於產品列表加入 Banner。</div>";
     return;
   }
 
-  wrapper.classList.remove("hidden");
-  document.getElementById("bannerSlider").innerHTML = banners.map((b, i) => `
-    <div class="banner-slide ${i === 0 ? 'active' : ''}">
-      ${b.link ? `<a href="${b.link}" target="_blank">` : ''}
-        <img src="${b.image}" alt="${b.title || '首頁活動'}">
-      ${b.link ? `</a>` : ''}
+  slider.innerHTML = banners.map((b, i) => `
+    <div class="banner-slide ${i === 0 ? 'active' : ''}" onclick="onBannerClick('${String(b.link || '').replace(/'/g, "\\'")}')">
+      <img src="${b.image}" alt="${b.title || '最新消息'}">
     </div>
   `).join("");
 
   document.getElementById("bannerDots").innerHTML = banners.map((_, i) => `
-    <span class="dot ${i === 0 ? 'active' : ''}" onclick="goToSlide(${i})"></span>
+    <span class="dot ${i === 0 ? 'active' : ''}" onclick="event.stopPropagation(); goToSlide(${i})"></span>
   `).join("");
 
   startAutoSlide();
+}
+
+function onBannerClick(link) {
+  if (link && link.startsWith("product:")) {
+    const prodId = link.replace("product:", "").trim();
+    const exists = siteData.products.some(p => String(p.id) === prodId);
+    if (exists) {
+      showSection("products");
+      showProductDetail(prodId);
+      return;
+    }
+  }
+  if (link && link.startsWith("http")) {
+    window.open(link, "_blank");
+    return;
+  }
+  goToAllProducts();
 }
 
 function goToSlide(index) {
   const slides = document.querySelectorAll(".banner-slide");
   const dots = document.querySelectorAll(".banner-dots .dot");
   if (!slides.length) return;
-
   currentSlide = (index + slides.length) % slides.length;
   slides.forEach((s, i) => s.classList.toggle("active", i === currentSlide));
   dots.forEach((d, i) => d.classList.toggle("active", i === currentSlide));
@@ -84,7 +110,7 @@ function startAutoSlide() {
   slideTimer = setInterval(() => goToSlide(currentSlide + 1), 4000);
 }
 
-// ================= 側邊欄與產品列表 =================
+// ================= 產品查詢頁與單一產品介紹頁 =================
 function renderSidebarMenus() {
   const brands = [...new Set([
     ...siteData.settings.filter(s => s.type === "brand").map(s => s.name),
@@ -131,7 +157,7 @@ function renderProducts() {
 
   const bText = currentBrand === "ALL" ? "全部品牌" : currentBrand;
   const cText = currentCategory === "ALL" ? "全部類別" : currentCategory;
-  document.getElementById("breadcrumb").innerText = `產品介紹 > ${cText} > ${bText}`;
+  document.getElementById("breadcrumb").innerText = kw ? `產品查詢 > 搜尋：「${kw}」` : `產品查詢 > ${cText} > ${bText}`;
 
   const filtered = siteData.products.filter(p => {
     if (p.status && p.status !== "active") return false;
@@ -143,7 +169,7 @@ function renderProducts() {
 
   if (filtered.length === 0) {
     container.className = "loader";
-    container.innerHTML = "目前此分類尚無商品資料。";
+    container.innerHTML = "找不到符合條件的產品。";
     return;
   }
 
