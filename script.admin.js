@@ -423,7 +423,8 @@ function renderAdminLists() {
   document.getElementById("admSettingList").innerHTML = siteData.settings.map(s => `
     <div class="admin-list-item">
       <span>[${s.type === 'brand' ? '品牌' : '類別'}] ${s.name}</span>
-      <button class="btn-del" onclick="deleteSetting('${s.type}', '${s.name}')">刪除</button>
+      <button class="btn-edit" onclick="renameSetting('${s.type}', '${s.name}')">改名</button>
+<button class="btn-del" onclick="deleteSetting('${s.type}', '${s.name}')">刪除</button>
     </div>
   `).join("") || "<p class='empty-pad'>尚無品牌或類別</p>";
 
