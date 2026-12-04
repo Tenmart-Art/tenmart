@@ -4,18 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TENMART 天麥企業｜專業運動用品型錄</title>
-  
-  <!-- SEO 與社群分享預覽 (Open Graph Tags) -->
   <meta property="og:title" content="TENMART 天麥企業｜專業運動用品型錄">
-  <meta property="og:description" content="專業代理 Tecnifibre 網球拍、球線與各類優質運動配件，提供最完整的規格與經銷據點查詢。">
+  <meta property="og:description" content="專業代理 Tecnifibre 網球拍、球線與各類優質運動配件。">
   <meta property="og:image" content="https://via.placeholder.com/1200x630?text=TENMART+Catalog">
   <meta property="og:type" content="website">
-
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <!-- 頂部滿版橫幅 -->
   <header class="hero-header">
     <div class="header-inner">
       <a href="#" class="logo-left" onclick="showSection('home'); return false;">
@@ -40,7 +36,6 @@
     </div>
   </header>
 
-  <!-- 1. 首頁輪播 -->
   <section id="sec-home" class="content-section active">
     <div id="bannerWrapper" class="banner-wrapper">
       <div class="banner-slider" id="bannerSlider">
@@ -52,27 +47,20 @@
     </div>
   </section>
 
-  <!-- 2. 產品查詢與單一產品介紹頁 -->
   <section id="sec-products" class="content-section">
     <div class="page-wrapper">
       <aside class="sidebar">
         <div class="sidebar-box">
           <div class="sidebar-title" id="sportTitle">運動項目 Sport</div>
-          <ul class="sidebar-menu" id="sportMenu">
-            <li><button class="active" onclick="selectSport('ALL')">全部運動</button></li>
-          </ul>
+          <ul class="sidebar-menu" id="sportMenu"></ul>
         </div>
         <div class="sidebar-box">
           <div class="sidebar-title" id="catTitle">產品類別 Category</div>
-          <ul class="sidebar-menu" id="categoryMenu">
-            <li><button class="active" onclick="selectCategory('ALL')">全部類別</button></li>
-          </ul>
+          <ul class="sidebar-menu" id="categoryMenu"></ul>
         </div>
         <div class="sidebar-box">
           <div class="sidebar-title" id="brandTitle">代理品牌 Brand</div>
-          <ul class="sidebar-menu" id="brandMenu">
-            <li><button class="active" onclick="selectBrand('ALL')">全部品牌</button></li>
-          </ul>
+          <ul class="sidebar-menu" id="brandMenu"></ul>
         </div>
       </aside>
 
@@ -91,7 +79,6 @@
     </div>
   </section>
 
-  <!-- 3. 經銷據點 -->
   <section id="sec-dealers" class="content-section">
     <div class="single-wrapper">
       <div class="breadcrumb dealer-bar">
@@ -104,7 +91,6 @@
     </div>
   </section>
 
-  <!-- 4. 最新消息 -->
   <section id="sec-news" class="content-section">
     <div class="single-wrapper">
       <div class="breadcrumb" id="newsHeaderTitle">📢 品牌專欄 / 最新消息 NEWS</div>
@@ -112,7 +98,6 @@
     </div>
   </section>
 
-  <!-- 橫式頁尾 -->
   <footer class="site-footer-h">
     <div class="footer-h-inner">
       <div class="footer-h-row top-row">
@@ -130,13 +115,12 @@
           <span>E-MAIL: <a href="mailto:tenmart.ray@gmail.com">tenmart.ray@gmail.com</a></span>
         </div>
         <div class="footer-h-copy">
-          <a href="admin.html" class="hidden-admin-link" title="進入管理後台">©</a> 2026, TenMart Taiwan. All rights reserved.
+          <a href="#" class="hidden-admin-link" onclick="checkAdminPassword(); return false;" title="進入管理後台">©</a> 2026, TenMart Taiwan. All rights reserved.
         </div>
       </div>
     </div>
   </footer>
 
-  <!-- 右下角 LINE 加好友懸浮按鈕 -->
   <a href="https://lin.ee/你的LINE連結" target="_blank" class="line-float-btn" title="加入 LINE 官方帳號">
     <span class="line-badge">LINE</span>
     <span id="lineFloatText">加好友諮詢</span>
