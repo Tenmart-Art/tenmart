@@ -16,7 +16,18 @@ window.onload = () => {
   document.getElementById("adminPwd").value = pwd;
   fetchData();
 };
-
+function editProduct(id) {
+  const p = siteData.products.find(x => String(x.id) === String(id));
+  if (!p) return;
+  document.getElementById("prodId").value = p.id;
+  document.getElementById("prodImg").value = p.image || "";
+  document.getElementById("prodDetailImg").value = p.description || "";
+  document.getElementById("admBrand").value = p.brand;
+  document.getElementById("admCategory").value = p.category;
+  document.getElementById("admName").value = p.name;
+  document.getElementById("btnSaveProduct").textContent = "儲存修改（不換圖可不選檔案）";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
 async function fetchData() {
   try {
     const res = await fetch(API_URL);
