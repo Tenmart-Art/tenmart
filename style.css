@@ -1,0 +1,116 @@
+:root {
+  --header-bg: #ffffff;
+  --primary: #0f2942;
+  --accent: #c81e1e;
+  --bg: linear-gradient(135deg, #f0fdf4 0%, #e0f2fe 100%); /* 柔和 Tiffiny 藍漸層 */
+  --surface: #ffffff;
+  --text: #222222;
+  --muted: #666666;
+  --border: #dcdcdc;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+  background: var(--bg);
+  background-attachment: fixed;
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+a { text-decoration: none; color: inherit; }
+.hidden { display: none !important; }
+.mt-16 { margin-top: 16px; }
+
+/* 頂部橫幅 */
+.hero-header { position: sticky; top: 0; width: 100%; background: var(--header-bg); border-bottom: 3px solid var(--primary); z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+.header-inner { max-width: 1200px; margin: 0 auto; padding: 10px 20px; min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.logo-img { height: 54px; object-fit: contain; }
+.top-right-tools { display: flex; align-items: center; gap: 10px; }
+
+.tool-btn { background: var(--primary); color: #fff; border: none; padding: 8px 16px; border-radius: 22px; font-size: 0.9rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+.tool-btn:hover { background: var(--accent); }
+.tool-btn.icon-only { padding: 8px 11px; }
+.lang-btn { background: #0284c7; }
+.lang-btn:hover { background: #0369a1; }
+
+/* 搜尋列 */
+.top-search-bar { position: absolute; top: calc(100% + 6px); right: 20px; background: #fff; border: 2px solid var(--primary); border-radius: 8px; padding: 6px 10px; display: flex; align-items: center; gap: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.16); z-index: 120; width: 360px; }
+.top-search-bar input { flex: 1; border: none; outline: none; font-size: 0.95rem; }
+.search-all-btn { background: #e8eef5; color: var(--primary); border: none; padding: 5px 10px; border-radius: 5px; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+
+/* 頁面與側邊欄 */
+.content-section { display: none; }
+.content-section.active { display: block; }
+
+.banner-wrapper { max-width: 1200px; margin: 24px auto; padding: 0 16px; position: relative; }
+.banner-slider { position: relative; width: 100%; aspect-ratio: 16 / 7; max-height: 540px; background: #e5e7eb; overflow: hidden; border-radius: 8px; border: 1px solid var(--border); }
+.banner-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 0.6s ease; pointer-events: none; cursor: pointer; }
+.banner-slide.active { opacity: 1; pointer-events: auto; }
+.banner-slide img { width: 100%; height: 100%; object-fit: cover; }
+.banner-arrow { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(0,0,0,0.45); color: #fff; border: none; padding: 10px 14px; cursor: pointer; font-size: 1.2rem; z-index: 10; border-radius: 4px; }
+.banner-arrow.prev { left: 26px; } .banner-arrow.next { right: 26px; }
+.banner-dots { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; z-index: 10; }
+.banner-dots .dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.65); cursor: pointer; }
+.banner-dots .dot.active { background: var(--accent); }
+
+.page-wrapper { max-width: 1200px; margin: 24px auto; padding: 0 16px; display: grid; grid-template-columns: 230px 1fr; gap: 24px; align-items: start; }
+.sidebar-box { background: var(--surface); border: 1px solid var(--border); margin-bottom: 16px; }
+.sidebar-title { background: var(--primary); color: #fff; font-weight: 700; font-size: 0.95rem; padding: 10px 14px; }
+.sidebar-menu { list-style: none; }
+.sidebar-menu li { border-bottom: 1px solid #eee; }
+.sidebar-menu button { width: 100%; text-align: left; background: none; border: none; padding: 10px 14px; font-size: 0.92rem; cursor: pointer; }
+.sidebar-menu button:hover { background: #f1f5f9; color: var(--primary); }
+.sidebar-menu button.active { background: #e8eef5; color: var(--primary); font-weight: 700; border-left: 4px solid var(--accent); }
+
+.main-content { background: var(--surface); border: 1px solid var(--border); padding: 22px; min-height: 520px; }
+.breadcrumb { font-size: 0.95rem; font-weight: 700; color: var(--primary); padding-bottom: 10px; margin-bottom: 20px; border-bottom: 2px solid var(--primary); }
+.product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 18px; }
+.product-card { border: 1px solid var(--border); background: #fff; cursor: pointer; transition: border-color 0.2s; display: flex; flex-direction: column; }
+.product-card:hover { border-color: var(--primary); }
+.product-img-wrap { height: 190px; padding: 10px; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid #eee; }
+.product-img-wrap img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.product-body { padding: 12px; flex: 1; display: flex; flex-direction: column; }
+.product-brand { font-size: 0.78rem; color: var(--muted); }
+.product-name { font-size: 0.95rem; font-weight: 700; margin-top: 4px; }
+.product-price { margin-top: auto; font-size: 0.95rem; font-weight: 700; color: var(--accent); }
+
+/* 後台四個頁籤平均分配 */
+.admin-wrapper { max-width: 900px; margin: 28px auto; background: #fff; padding: 24px; border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+.admin-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+.admin-tabs { display: flex; gap: 8px; border-bottom: 2px solid var(--border); padding-bottom: 10px; margin-bottom: 18px; }
+.tab-btn { flex: 1; text-align: center; padding: 10px; border: none; background: #f1f5f9; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.92rem; }
+.tab-btn.active { background: var(--primary); color: #fff; }
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form-full { grid-column: 1 / -1; }
+.form-group label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 5px; }
+.form-group input, .form-group select, .form-group textarea { width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 15px; }
+.btn-submit { background: var(--primary); color: #fff; border: none; padding: 12px; border-radius: 6px; font-weight: 600; width: 100%; margin-top: 14px; cursor: pointer; }
+.admin-list-box { max-height: 260px; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px; margin-top: 10px; }
+.admin-list-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-bottom: 1px solid #eee; font-size: 0.9rem; }
+.btn-del { background: #fee2e2; color: #dc2626; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; }
+.btn-banner { background: #fef3c7; color: #b45309; border: 1px solid #f59e0b; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-weight: 600; margin-right: 6px; }
+
+/* 頁尾與懸浮按鈕 */
+.site-footer-h { margin-top: 40px; background: #0f2942; color: #cbd5e1; font-size: 0.88rem; }
+.footer-h-inner { max-width: 1200px; margin: 0 auto; padding: 20px; }
+.footer-h-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
+.footer-h-row.top-row { padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.12); }
+.footer-h-row.bottom-row { padding-top: 14px; font-size: 0.84rem; color: #94a3b8; }
+.footer-h-links { display: flex; gap: 22px; }
+.footer-h-links a { color: #e2e8f0; }
+.line-float-btn { position: fixed; right: 20px; bottom: 24px; background: #06c755; color: #fff; padding: 10px 16px; border-radius: 30px; display: flex; align-items: center; gap: 8px; font-weight: 700; z-index: 150; box-shadow: 0 4px 14px rgba(6,199,85,0.4); }
+.line-badge { background: #fff; color: #06c755; font-size: 0.72rem; font-weight: 900; padding: 2px 6px; border-radius: 10px; }
+
+@media (max-width: 820px) {
+  .header-inner { padding: 8px 12px; min-height: 62px; }
+  .logo-img { height: 40px; }
+  .page-wrapper { grid-template-columns: 1fr; padding: 0 12px; }
+  .product-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .form-grid { grid-template-columns: 1fr; }
+  .admin-wrapper { margin: 14px; padding: 16px; }
+  .footer-h-row { flex-direction: column; align-items: flex-start; }
+}
