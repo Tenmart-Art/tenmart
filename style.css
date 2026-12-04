@@ -1,14 +1,14 @@
+
 :root {
   --header-bg: #ffffff;
-  --primary: #0f2942;
-  --accent: #c81e1e;
-  --bg: linear-gradient(135deg, #f0fdf4 0%, #e0f2fe 100%); /* 柔和 Tiffiny 藍漸層 */
+  --primary: #27272a;      /* 霧面炭黑 */
+  --accent: #ea580c;       /* 競速亮橘 */
+  --bg: linear-gradient(135deg, #e4e4e7 0%, #f4f4f5 100%);
   --surface: #ffffff;
-  --text: #222222;
-  --muted: #666666;
-  --border: #dcdcdc;
+  --text: #27272a;
+  --muted: #71717a;
+  --border: #d4d4d8;
 }
-
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
