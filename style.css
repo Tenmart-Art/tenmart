@@ -2,7 +2,7 @@
   --header-bg: #ffffff;   /* ← 改成與 log.gif 相同的底色，橫幅就會無縫滿版 */
   --primary: #0f2942;
   --accent: #c81e1e;
-  --bg: #f3f4f6;
+  --bg: linear-gradient(135deg, #f0fdf4 0%, #e0f2fe 100%); /* 柔和 Tiffiny 藍漸層 */
   --surface: #ffffff;
   --text: #222222;
   --muted: #666666;
