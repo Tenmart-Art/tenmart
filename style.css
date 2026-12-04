@@ -36,6 +36,25 @@ a { text-decoration: none; color: inherit; }
 .lang-btn { background: #0284c7; }
 .lang-btn:hover { background: #0369a1; }
 
+/* 頂部橫幅：象牙白底 + 法式經典俱樂部邊框 */
+.hero-header {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  background: #fefce8;          /* 象牙白底，與 log.gif 無縫融合 */
+  border-bottom: 4px solid #b91c1c; /* 勃艮第紅底線 */
+  z-index: 100;
+  box-shadow: 0 3px 12px rgba(15, 41, 66, 0.12);
+}
+
+.hero-header::before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 5px;
+  background: linear-gradient(90deg, #0f2942 0%, #0f2942 33.3%, #ffffff 33.3%, #ffffff 66.6%, #b91c1c 66.6%, #b91c1c 100%);
+}
+
 /* 搜尋列 */
 .top-search-bar { position: absolute; top: calc(100% + 6px); right: 20px; background: #fff; border: 2px solid var(--primary); border-radius: 8px; padding: 6px 10px; display: flex; align-items: center; gap: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.16); z-index: 120; width: 360px; }
 .top-search-bar input { flex: 1; border: none; outline: none; font-size: 0.95rem; }
