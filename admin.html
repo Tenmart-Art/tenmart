@@ -28,7 +28,7 @@
 
     <div class="admin-tabs">
       <button class="tab-btn active" onclick="switchAdminTab('tab-product', this)">上架產品</button>
-      <button class="tab-btn" onclick="switchAdminTab('tab-setting', this)">品牌 / 類別</button>
+      <button class="tab-btn" onclick="switchAdminTab('tab-setting', this)">品牌 / 類別 / 運動</button>
       <button class="tab-btn" onclick="switchAdminTab('tab-other', this)">消息與經銷商</button>
       <button class="tab-btn" onclick="switchAdminTab('tab-banner', this)">首頁輪播圖</button>
     </div>
@@ -50,6 +50,11 @@
           <label>選擇類別 *（可新增類別）</label>
           <select id="admCategory" onchange="toggleNewCatInput()"></select>
           <input type="text" id="admNewCategory" class="new-cat-input" placeholder="輸入新類別名稱（如：羽球鞋）">
+        </div>
+        <div class="form-group">
+          <label>選擇類別 *（可新增類別）</label>
+          <select id="admCategory1" onchange="toggleNewCatInput()"></select>
+          <input type="text" id="admNewCategory1" class="new-cat-input" placeholder="輸入運動名稱">
         </div>
         <div class="form-group form-full">
           <label>產品名稱 *</label>
