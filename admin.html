@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>天麥企業 - 網站後台管理</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; }
+    body { background: #f0f2f5; margin: 0; padding: 20px; color: #222; }
+    .container { max-width: 960px; margin: 0 auto; background: #fff; padding: 24px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 1px solid #eee; padding-bottom: 16px; margin-bottom: 20px; }
+    .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+    .tabs button { padding: 8px 16px; border: 1px solid #ddd; background: #f8f9fa; border-radius: 6px; cursor: pointer; }
+    .tabs button.active { background: #2c3e50; color: #fff; border-color: #2c3e50; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 4px; }
+    input, select, textarea { width: 100%; padding: 9px 12px; border: 1px solid #ccc; border-radius: 6px; font-size: 0.95rem; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    button.btn { background: #2c3e50; color: #fff; border: none; padding: 10px 18px; border-radius: 6px; cursor: pointer; font-size: 0.95rem; }
+    button.btn-danger { background: #d9534f; color: #fff; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 0.8rem; }
+    button.btn-edit { background: #0275d8; color: #fff; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 0.8rem; margin-right: 4px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 0.9rem; }
+    th, td { border-bottom: 1px solid #eee; padding: 10px; text-align: left; }
+    .tag-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .tag { background: #eef0f2; padding: 6px 12px; border-radius: 20px; font-size: 0.9rem; display: flex; align-items: center; gap: 8px; }
+    .tag span { cursor: pointer; color: #d9534f; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="top-bar">
+    <h2 style="margin:0;">網站後台管理</h2>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <input type="password" id="adminPwd" placeholder="輸入後台管理密碼" style="width:180px;">
+      <button class="btn" onclick="loadAll()">重新載入資料</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="active" onclick="showPanel('products', this)">1. 產品管理</button>
+    <button onclick="showPanel('settings', this)">2. 品牌與類別</button>
+    <button onclick="showPanel('dealers', this)">3. 經銷通路</button>
+    <button onclick="showPanel('news', this)">4. 最新消息</button>
+  </div>
+
+  <!-- 1. 產品管理 -->
+  <div id="panel-products" class="panel active">
+    <h3 id="prodFormTitle">新增 / 編輯產品</h3>
+    <input type="hidden" id="p_id">
+    <div class="row">
+      <div class="form-group"><label>品牌</label><select id="p_brand"></select></div>
+      <div class="form-group"><label>類別</label><select id="p_category"></select></div>
+    </div>
+    <div class="row">
+      <div class="form-group"><label>產品名稱</label><input type="text" id="p_name" placeholder="例如：T-FIT 275 網球拍"></div>
+      <div class="form-group"><label>建議售價</label><input type="text" id="p_price" placeholder="例如：NT$ 4,500"></div>
+    </div>
+    <div class="form-group">
+      <label>產品圖片（可上傳至 Cloudinary，或直接貼上舊站圖片網址）</label>
+      <div style="display:flex;gap:8px;margin-bottom:6px;">
+        <input type="file" id="p_file" accept="image/*" style="flex:1;">
+        <button class="btn" type="button" onclick="uploadToCloudinary()">上傳圖片</button>
+      </div>
+      <input type="text" id="p_image" placeholder="圖片網址（上傳後會自動填入）">
+    </div>
+    <div class="form-group"><label>規格表（可換行）</label><textarea id="p_specs" rows="3" placeholder="拍面：105 sq.in&#10;重量：275g"></textarea></div>
+    <div class="form-group"><label>產品說明</label><textarea id="p_desc" rows="3"></textarea></div>
+    <div class="form-group">
+      <label>顯示狀態</label>
+      <select id="p_status"><option value="active">上架顯示</option><option value="hidden">暫時隱藏</option></select>
+    </div>
+    <button class="btn" onclick="saveProduct()">儲存產品</button>
+    <button class="btn" style="background:#888;" onclick="resetProdForm()">清空表單</button>
+
+    <table>
+      <thead><tr><th>圖片</th><th>品牌 / 類別</th><th>品名</th><th>售價</th><th>狀態</th><th>操作</th></tr></thead>
+      <tbody id="prodTable"></tbody>
+    </table>
+  </div>
+
+  <!-- 2. 品牌與類別 -->
+  <div id="panel-settings" class="panel">
+    <div class="row">
+      <div>
+        <h3>品牌管理</h3>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="newBrand" placeholder="輸入新品牌名稱">
+          <button class="btn" onclick="addSetting('brand')">新增</button>
+        </div>
+        <div id="brandTags" class="tag-list"></div>
+      </div>
+      <div>
+        <h3>類別管理</h3>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="newCat" placeholder="輸入新類別名稱">
+          <button class="btn" onclick="addSetting('category')">新增</button>
+        </div>
+        <div id="catTags" class="tag-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. 經銷通路 -->
+  <div id="panel-dealers" class="panel">
+    <h3>新增經銷商</h3>
+    <div class="row">
+      <div class="form-group"><label>地區 / 縣市</label><input type="text" id="d_region" placeholder="例如：台北市"></div>
+      <div class="form-group"><label>店名</label><input type="text" id="d_name"></div>
+    </div>
+    <div class="row">
+      <div class="form-group"><label>電話</label><input type="text" id="d_phone"></div>
+      <div class="form-group"><label>地址</label><input type="text" id="d_address"></div>
+    </div>
+    <button class="btn" onclick="addDealer()">新增經銷商</button>
+    <table>
+      <thead><tr><th>地區</th><th>店名</th><th>電話</th><th>地址</th><th>操作</th></tr></thead>
+      <tbody id="dealerTable"></tbody>
+    </table>
+  </div>
+
+  <!-- 4. 最新消息 -->
+  <div id="panel-news" class="panel">
+    <h3>發布最新消息</h3>
+    <div class="row">
+      <div class="form-group"><label>日期</label><input type="date" id="n_date"></div>
+      <div class="form-group"><label>標題</label><input type="text" id="n_title"></div>
+    </div>
+    <div class="form-group"><label>內容</label><textarea id="n_content" rows="3"></textarea></div>
+    <button class="btn" onclick="addNews()">發布消息</button>
+    <table>
+      <thead><tr><th>日期</th><th>標題</th><th>操作</th></tr></thead>
+      <tbody id="newsTable"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  // === 請填入你的設定 ===
+  const GAS_URL = "填入你的_GAS_網頁應用程式網址";
+  const CLOUD_NAME = "填入你的_Cloudinary_Cloud_Name";
+  const UPLOAD_PRESET = "填入你的_Cloudinary_Unsigned_Preset";
+
+  let db = { settings: [], products: [], dealers: [], news: [] };
+
+  function showPanel(name, btn) {
+    document.querySelectorAll(".tabs button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    document.getElementById("panel-" + name).classList.add("active");
+  }
+
+  async function apiPost(payload) {
+    const pwd = document.getElementById("adminPwd").value;
+    if (!pwd) return alert("請先在右上角輸入後台管理密碼！");
+    payload.password = pwd;
+    const res = await fetch(GAS_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+    const result = await res.json();
+    if (!result.success) alert("操作失敗：" + result.message);
+    return result;
+  }
+
+  async function loadAll() {
+    const res = await fetch(GAS_URL);
+    db = await res.json();
+    renderAdminUI();
+  }
+
+  function renderAdminUI() {
+    const brands = db.settings.filter(s => s.type === "brand").map(s => s.name);
+    const cats = db.settings.filter(s => s.type === "category").map(s => s.name);
+
+    document.getElementById("p_brand").innerHTML = brands.map(b => `<option value="${b}">${b}</option>`).join("");
+    document.getElementById("p_category").innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join("");
+
+    document.getElementById("brandTags").innerHTML = brands.map(b => `<div class="tag">${b} <span onclick="delSetting('brand','${b}')">&times;</span></div>`).join("");
+    document.getElementById("catTags").innerHTML = cats.map(c => `<div class="tag">${c} <span onclick="delSetting('category','${c}')">&times;</span></div>`).join("");
+
+    document.getElementById("prodTable").innerHTML = db.products.map(p => `
+      <tr>
+        <td><img src="${p.image}" width="45" height="45" style="object-fit:contain;"></td>
+        <td>${p.brand} / ${p.category}</td>
+        <td>${p.name}</td>
+        <td>${p.price}</td>
+        <td>${p.status === 'hidden' ? '隱藏' : '上架'}</td>
+        <td>
+          <button class="btn-edit" onclick='editProd(${JSON.stringify(p).replace(/'/g, "&apos;")})'>編輯</button>
+          <button class="btn-danger" onclick="delItem('Products','${p.id}')">刪除</button>
+        </td>
+      </tr>
+    `).join("");
+
+    document.getElementById("dealerTable").innerHTML = db.dealers.map(d => `
+      <tr><td>${d.region}</td><td>${d.name}</td><td>${d.phone}</td><td>${d.address}</td>
+      <td><button class="btn-danger" onclick="delItem('Dealers','${d.id}')">刪除</button></td></tr>
+    `).join("");
+
+    document.getElementById("newsTable").innerHTML = db.news.map(n => `
+      <tr><td>${n.date}</td><td>${n.title}</td>
+      <td><button class="btn-danger" onclick="delItem('News','${n.id}')">刪除</button></td></tr>
+    `).join("");
+  }
+
+  async function uploadToCloudinary() {
+    const file = document.getElementById("p_file").files[0];
+    if (!file) return alert("請先選擇圖片");
+    const fd = new FormData();
+    fd.append("file", file);
+    fd.append("upload_preset", UPLOAD_PRESET);
+    const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`, { method: "POST", body: fd });
+    const data = await res.json();
+    if (data.secure_url) {
+      document.getElementById("p_image").value = data.secure_url.replace("/upload/", "/upload/f_auto,q_auto,w_800/");
+      alert("圖片上傳成功！");
+    } else {
+      alert("圖片上傳失敗，請檢查 Cloudinary 設定");
+    }
+  }
+
+  async function addSetting(type) {
+    const input = document.getElementById(type === "brand" ? "newBrand" : "newCat");
+    if (!input.value.trim()) return;
+    const res = await apiPost({ action: "addSetting", type, name: input.value.trim() });
+    if (res && res.success) { input.value = ""; loadAll(); }
+  }
+
+  async function delSetting(type, name) {
+    if (!confirm(`確定刪除 ${name}？`)) return;
+    const res = await apiPost({ action: "deleteSetting", type, name });
+    if (res && res.success) loadAll();
+  }
+
+  async function saveProduct() {
+    const data = {
+      id: document.getElementById("p_id").value,
+      brand: document.getElementById("p_brand").value,
+      category: document.getElementById("p_category").value,
+      name: document.getElementById("p_name").value,
+      price: document.getElementById("p_price").value,
+      image: document.getElementById("p_image").value,
+      specs: document.getElementById("p_specs").value,
+      description: document.getElementById("p_desc").value,
+      status: document.getElementById("p_status").value
+    };
+    const res = await apiPost({ action: "saveProduct", data });
+    if (res && res.success) { alert("產品已儲存！"); resetProdForm(); loadAll(); }
+  }
+
+  function editProd(p) {
+    document.getElementById("p_id").value = p.id;
+    document.getElementById("p_brand").value = p.brand;
+    document.getElementById("p_category").value = p.category;
+    document.getElementById("p_name").value = p.name;
+    document.getElementById("p_price").value = p.price;
+    document.getElementById("p_image").value = p.image;
+    document.getElementById("p_specs").value = p.specs;
+    document.getElementById("p_desc").value = p.description;
+    document.getElementById("p_status").value = p.status || "active";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function resetProdForm() {
+    ["p_id","p_name","p_price","p_image","p_specs","p_desc","p_file"].forEach(id => document.getElementById(id).value = "");
+    document.getElementById("p_status").value = "active";
+  }
+
+  async function addDealer() {
+    const data = {
+      region: document.getElementById("d_region").value,
+      name: document.getElementById("d_name").value,
+      phone: document.getElementById("d_phone").value,
+      address: document.getElementById("d_address").value
+    };
+    const res = await apiPost({ action: "addDealer", data });
+    if (res && res.success) { alert("經銷商已新增！"); loadAll(); }
+  }
+
+  async function addNews() {
+    const data = {
+      date: document.getElementById("n_date").value,
+      title: document.getElementById("n_title").value,
+      content: document.getElementById("n_content").value
+    };
+    const res = await apiPost({ action: "addNews", data });
+    if (res && res.success) { alert("最新消息已發布！"); loadAll(); }
+  }
+
+  async function delItem(sheet, id) {
+    if (!confirm("確定要刪除這筆資料嗎？")) return;
+    const res = await apiPost({ action: "deleteById", sheet, id });
+    if (res && res.success) loadAll();
+  }
+
+  loadAll();
+</script>
+</body>
+</html>
