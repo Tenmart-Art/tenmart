@@ -10,7 +10,12 @@ const API_URL = "https://script.google.com/macros/s/AKfycbxIKermRZvjIvGkd4IiuHUQ
 let siteData = { settings: [], products: [], dealers: [], news: [], banners: [] };
 const defaultCategories = ["球拍", "球線", "其他"];
 
-window.onload = () => fetchData();
+window.onload = () => {
+  const pwd = sessionStorage.getItem("adminPwd");
+  if (!pwd) { location.href = "index.html"; return; }
+  document.getElementById("adminPwd").value = pwd;
+  fetchData();
+};
 
 async function fetchData() {
   try {
