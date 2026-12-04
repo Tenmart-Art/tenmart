@@ -13,6 +13,15 @@ window.onload = () => {
   fetchData();
 };
 
+// 手機版導覽選單開關
+function toggleMobileMenu() {
+  document.getElementById("mainNav").classList.toggle("open");
+}
+
+function closeMobileMenu() {
+  document.getElementById("mainNav").classList.remove("open");
+}
+
 async function fetchData() {
   try {
     const res = await fetch(API_URL);
@@ -43,19 +52,23 @@ function renderFilters() {
 
   const brandRow = document.getElementById("brandFilterRow");
   brandRow.innerHTML = `<span class="filter-label">品牌：</span>
-    <button class="chip ${currentBrand === 'ALL' ? 'active' : ''}" onclick="selectBrand('ALL', this)">全部品牌</button>` +
-    brands.map(b => `<button class="chip ${currentBrand === b ? 'active' : ''}" onclick="selectBrand('${b}', this)">${b}</button>`).join("");
+    <div class="chip-scroll">
+      <button class="chip ${currentBrand === 'ALL' ? 'active' : ''}" onclick="selectBrand('ALL', this)">全部品牌</button>
+      ${brands.map(b => `<button class="chip ${currentBrand === b ? 'active' : ''}" onclick="selectBrand('${b}', this)">${b}</button>`).join("")}
+    </div>`;
 
   const catRow = document.getElementById("categoryFilterRow");
   catRow.innerHTML = `<span class="filter-label">類別：</span>
-    <button class="chip ${currentCategory === 'ALL' ? 'active' : ''}" onclick="selectCategory('ALL', this)">全部類別</button>` +
-    categories.map(c => `<button class="chip ${currentCategory === c ? 'active' : ''}" onclick="selectCategory('${c}', this)">${c}</button>`).join("");
+    <div class="chip-scroll">
+      <button class="chip ${currentCategory === 'ALL' ? 'active' : ''}" onclick="selectCategory('ALL', this)">全部類別</button>
+      ${categories.map(c => `<button class="chip ${currentCategory === c ? 'active' : ''}" onclick="selectCategory('${c}', this)">${c}</button>`).join("")}
+    </div>`;
 
   // 同步更新後台下拉選單
   const admBrand = document.getElementById("admBrand");
   admBrand.innerHTML = brands.length
     ? brands.map(b => `<option value="${b}">${b}</option>`).join("")
-    : `<option value="">請先至「品牌/類別管理」新增品牌</option>`;
+    : `<option value="">請先至「品牌/類別」新增品牌</option>`;
 
   const admCategory = document.getElementById("admCategory");
   admCategory.innerHTML = categories.map(c => `<option value="${c}">${c}</option>`).join("") +
@@ -132,7 +145,7 @@ function closeProductDetail() {
   document.getElementById("productDetailModal").style.display = "none";
 }
 
-// 渲染最新消息
+// 渲染最新消息（支援縮圖與點擊展開全文大圖）
 function renderNews() {
   const el = document.getElementById("newsContainer");
   if (!siteData.news.length) {
@@ -140,12 +153,25 @@ function renderNews() {
     return;
   }
   el.innerHTML = siteData.news.map(n => `
-    <div class="news-item">
-      <div class="news-date">${String(n.date).split('T')[0]}</div>
-      <div class="news-title">${n.title}</div>
-      <div class="news-content">${n.content}</div>
+    <div class="news-item" onclick='showNewsDetail(${JSON.stringify(n).replace(/'/g, "&#39;")})'>
+      ${n.image ? `<img class="news-thumb" src="${n.image}" alt="${n.title}" loading="lazy">` : ''}
+      <div class="news-info">
+        <div class="news-date">${String(n.date).split('T')[0]}</div>
+        <div class="news-title">${n.title}</div>
+        <div class="news-content">${n.content}</div>
+      </div>
     </div>
   `).join("");
+}
+
+function showNewsDetail(n) {
+  document.getElementById("productDetailContent").innerHTML = `
+    ${n.image ? `<div class="detail-img-box"><img src="${n.image}" alt="${n.title}"></div>` : ''}
+    <div class="news-date">${String(n.date).split('T')[0]}</div>
+    <h2 class="detail-title">${n.title}</h2>
+    <p class="detail-desc">${n.content || ''}</p>
+  `;
+  document.getElementById("productDetailModal").style.display = "flex";
 }
 
 // 渲染經銷據點
@@ -211,7 +237,16 @@ async function postApi(payload) {
   return json;
 }
 
-// 核心功能：先上傳圖片到 Google Drive「品牌/類別」資料夾，再寫入 Google Sheet Products
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result.split(',')[1]);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+// 1. 上架產品（含上傳至 Drive 品牌/類別資料夾）
 async function submitProductWithUpload() {
   const brand = document.getElementById("admBrand").value;
   const catSelect = document.getElementById("admCategory").value;
@@ -239,12 +274,7 @@ async function submitProductWithUpload() {
     }
 
     const file = fileInput.files[0];
-    const base64Data = await new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result.split(',')[1]);
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
-    });
+    const base64Data = await fileToBase64(file);
 
     const uploadRes = await postApi({
       action: "uploadImage",
@@ -257,9 +287,7 @@ async function submitProductWithUpload() {
       }
     });
 
-    if (!uploadRes.success) {
-      throw new Error(uploadRes.message || "圖片上傳失敗");
-    }
+    if (!uploadRes.success) throw new Error(uploadRes.message || "圖片上傳失敗");
 
     btn.textContent = "⏳ 正在寫入產品資料表...";
 
@@ -296,6 +324,108 @@ async function submitProductWithUpload() {
   }
 }
 
+// 2. 最新消息圖片預覽、更換與儲存
+function previewNewsImage(input) {
+  if (input.files && input.files[0]) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      document.getElementById("newsImagePreview").src = e.target.result;
+      document.getElementById("newsImagePreviewWrap").classList.remove("hidden");
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+
+function clearNewsImage() {
+  document.getElementById("newsImageFile").value = "";
+  document.getElementById("newsExistingImage").value = "";
+  document.getElementById("newsImagePreview").src = "";
+  document.getElementById("newsImagePreviewWrap").classList.add("hidden");
+}
+
+function editNewsItem(newsObj) {
+  document.getElementById("newsId").value = newsObj.id;
+  document.getElementById("newsDate").value = String(newsObj.date).split('T')[0];
+  document.getElementById("newsTitle").value = newsObj.title;
+  document.getElementById("newsContent").value = newsObj.content;
+  document.getElementById("newsImageFile").value = "";
+
+  document.getElementById("editingNewsTitle").textContent = newsObj.title;
+  document.getElementById("newsEditBanner").classList.remove("hidden");
+
+  if (newsObj.image) {
+    document.getElementById("newsExistingImage").value = newsObj.image;
+    document.getElementById("newsImagePreview").src = newsObj.image;
+    document.getElementById("newsImagePreviewWrap").classList.remove("hidden");
+  } else {
+    clearNewsImage();
+  }
+}
+
+function resetNewsForm() {
+  document.getElementById("newsId").value = "";
+  document.getElementById("newsDate").value = "";
+  document.getElementById("newsTitle").value = "";
+  document.getElementById("newsContent").value = "";
+  document.getElementById("newsEditBanner").classList.add("hidden");
+  clearNewsImage();
+}
+
+async function submitNewsWithImage() {
+  const id = document.getElementById("newsId").value;
+  const date = document.getElementById("newsDate").value;
+  const title = document.getElementById("newsTitle").value.trim();
+  const content = document.getElementById("newsContent").value.trim();
+  const fileInput = document.getElementById("newsImageFile");
+  let imageUrl = document.getElementById("newsExistingImage").value;
+
+  if (!date || !title) return alert("請填寫日期與標題！");
+
+  const btn = document.getElementById("btnSaveNews");
+  btn.disabled = true;
+
+  try {
+    // 若使用者有選擇新圖片，先上傳至 Google Drive 並取得新網址替換
+    if (fileInput.files.length > 0) {
+      btn.textContent = "⏳ 正在上傳消息圖片至 Drive...";
+      const file = fileInput.files[0];
+      const base64Data = await fileToBase64(file);
+
+      const uploadRes = await postApi({
+        action: "uploadNewsImage",
+        data: {
+          base64Data,
+          fileName: file.name,
+          mimeType: file.type
+        }
+      });
+
+      if (!uploadRes.success) throw new Error(uploadRes.message || "消息圖片上傳失敗");
+      imageUrl = uploadRes.imageUrl;
+    }
+
+    btn.textContent = "⏳ 正在儲存消息...";
+    const res = await postApi({
+      action: "saveNews",
+      data: { id, date, title, content, image: imageUrl }
+    });
+
+    if (res.success) {
+      alert(id ? "✅ 消息與圖片已更新！" : "✅ 最新消息已發布！");
+      resetNewsForm();
+      fetchData();
+    } else {
+      throw new Error(res.message);
+    }
+  } catch (err) {
+    alert("❌ 發生錯誤：" + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "發布 / 儲存最新消息";
+  }
+}
+
+// 3. 品牌、類別與經銷商操作
 async function submitSetting() {
   const type = document.getElementById("setType").value;
   const name = document.getElementById("setName").value.trim();
@@ -319,21 +449,6 @@ async function deleteItem(sheet, id) {
   if (res.success) fetchData();
 }
 
-async function submitNews() {
-  const res = await postApi({
-    action: "addNews",
-    data: {
-      date: document.getElementById("newsDate").value,
-      title: document.getElementById("newsTitle").value,
-      content: document.getElementById("newsContent").value
-    }
-  });
-  if (res.success) {
-    alert("已新增消息");
-    fetchData();
-  }
-}
-
 async function submitDealer() {
   const res = await postApi({
     action: "addDealer",
@@ -346,6 +461,10 @@ async function submitDealer() {
   });
   if (res.success) {
     alert("已新增經銷商");
+    document.getElementById("dealerRegion").value = "";
+    document.getElementById("dealerName").value = "";
+    document.getElementById("dealerPhone").value = "";
+    document.getElementById("dealerAddr").value = "";
     fetchData();
   }
 }
@@ -358,10 +477,27 @@ function renderAdminLists() {
     </div>
   `).join("");
 
+  document.getElementById("admNewsList").innerHTML = siteData.news.map(n => `
+    <div class="admin-list-item">
+      <span>${n.image ? '🖼️ ' : ''}<strong>[${String(n.date).split('T')[0]}]</strong> ${n.title}</span>
+      <div class="list-item-actions">
+        <button class="btn-edit" onclick='editNewsItem(${JSON.stringify(n).replace(/'/g, "&#39;")})'>編輯 / 換圖</button>
+        <button class="btn-del" onclick="deleteItem('News', '${n.id}')">刪除</button>
+      </div>
+    </div>
+  `).join("");
+
   document.getElementById("admSettingList").innerHTML = siteData.settings.map(s => `
     <div class="admin-list-item">
       <span>[${s.type === 'brand' ? '品牌' : '類別'}] ${s.name}</span>
       <button class="btn-del" onclick="deleteSetting('${s.type}', '${s.name}')">刪除</button>
+    </div>
+  `).join("");
+
+  document.getElementById("admDealerList").innerHTML = siteData.dealers.map(d => `
+    <div class="admin-list-item">
+      <span><strong>[${d.region}]</strong> ${d.name}</span>
+      <button class="btn-del" onclick="deleteItem('Dealers', '${d.id}')">刪除</button>
     </div>
   `).join("");
 }
