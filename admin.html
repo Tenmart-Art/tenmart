@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TENMART 網站管理後台</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="hero-header">
+    <div class="header-inner">
+      <a href="index.html" class="logo-left">
+        <img src="log.gif" alt="TENMART 天麥企業" class="logo-img">
+      </a>
+      <a href="index.html" class="btn-back-site">← 返回前台網站</a>
+    </div>
+  </header>
+
+  <div class="admin-wrapper">
+    <div class="admin-top">
+      <h2 class="admin-title">⚙️ 網站內容與 Google Drive 圖庫後台</h2>
+      <button class="btn-reload" onclick="fetchData()">重新載入資料</button>
+    </div>
+
+    <!-- 4 個頁籤平均分配 -->
+    <div class="admin-tabs">
+      <button class="tab-btn active" onclick="switchAdminTab('tab-product', this)">上架產品</button>
+      <button class="tab-btn" onclick="switchAdminTab('tab-setting', this)">品牌 / 類別</button>
+      <button class="tab-btn" onclick="switchAdminTab('tab-other', this)">消息與經銷商</button>
+      <button class="tab-btn" onclick="switchAdminTab('tab-banner', this)">首頁輪播圖</button>
+    </div>
+
+    <!-- 分頁 1：上架產品 -->
+    <div id="tab-product" class="admin-tab-content">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>選擇品牌 Brand *</label>
+          <select id="admBrand"></select>
+        </div>
+        <div class="form-group">
+          <label>選擇類別 Category *</label>
+          <select id="admCategory" onchange="toggleNewCatInput()">
+            <option value="球拍">球拍</option>
+            <option value="球線">球線</option>
+            <option value="配件">配件</option>
+            <option value="__NEW__">+ 新增自訂類別...</option>
+          </select>
+          <input type="text" id="admNewCategory" class="new-cat-input" placeholder="輸入新類別名稱">
+        </div>
+        <div class="form-group">
+          <label>運動項目 Sport *</label>
+          <select id="admSport">
+            <option value="不分">不分運動</option>
+            <option value="網球">網球 (Tennis)</option>
+            <option value="壁球">壁球 (Squash)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>建議售價 Price (選填)</label>
+          <input type="text" id="admPrice" placeholder="例如：NT$ 4,500">
+        </div>
+        <div class="form-group form-full">
+          <label>產品名稱 Name *</label>
+          <input type="text" id="admName" placeholder="例如：T-FIGHT 300">
+        </div>
+        <div class="form-group">
+          <label>1. 產品小圖 (建議 600x600px) *</label>
+          <input type="file" id="admImageFile" accept="image/*">
+        </div>
+        <div class="form-group">
+          <label>2. 產品詳細介紹圖 (建議 800-1200px寬) *</label>
+          <input type="file" id="admDetailImageFile" accept="image/*">
+        </div>
+        <div class="form-group form-full">
+          <label>詳細產品規格說明 (材質、重量、平衡點等)</label>
+          <textarea id="admSpecs" rows="3" placeholder="例如：重量 300g / 拍面 98 sq.in..."></textarea>
+        </div>
+      </div>
+      <button class="btn-submit" id="btnSaveProduct" onclick="submitProductWithUpload()">上傳圖片並儲存產品</button>
+
+      <h4 class="admin-subtitle">已上架產品列表</h4>
+      <div id="admProductList" class="admin-list-box">載入中...</div>
+    </div>
+
+    <!-- 分頁 2：品牌與類別管理 -->
+    <div id="tab-setting" class="admin-tab-content" style="display: none;">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>類型</label>
+          <select id="setType">
+            <option value="brand">品牌 (Brand)</option>
+            <option value="category">類別 (Category)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>名稱</label>
+          <input type="text" id="setName" placeholder="例如：Tecnifibre">
+        </div>
+      </div>
+      <button class="btn-submit" onclick="submitSetting()">新增品牌 / 類別</button>
+      <div id="admSettingList" class="admin-list-box mt-16">載入中...</div>
+    </div>
+
+    <!-- 分頁 3：最新消息與經銷商 -->
+    <div id="tab-other" class="admin-tab-content" style="display: none;">
+      <h4 class="section-subhead">發布最新消息</h4>
+      <div class="form-grid">
+        <div class="form-group"><label>日期 *</label><input type="date" id="newsDate"></div>
+        <div class="form-group"><label>標題 *</label><input type="text" id="newsTitle"></div>
+        <div class="form-group form-full"><label>消息圖片</label><input type="file" id="newsImageFile" accept="image/*"></div>
+        <div class="form-group form-full"><label>內容</label><textarea id="newsContent" rows="3"></textarea></div>
+      </div>
+      <button class="btn-submit" onclick="submitNewsWithImage()">發布消息</button>
+      <h4 class="admin-subtitle">已發布消息</h4>
+      <div id="admNewsList" class="admin-list-box">載入中...</div>
+
+      <hr class="admin-divider">
+      <h4 class="section-subhead">新增經銷據點</h4>
+      <div class="form-grid">
+        <div class="form-group"><label>地區</label><input type="text" id="dealerRegion" placeholder="北部"></div>
+        <div class="form-group"><label>店名</label><input type="text" id="dealerName"></div>
+        <div class="form-group"><label>電話</label><input type="text" id="dealerPhone"></div>
+        <div class="form-group"><label>地址</label><input type="text" id="dealerAddr"></div>
+      </div>
+      <button class="btn-submit" onclick="submitDealer()">新增經銷商</button>
+      <h4 class="admin-subtitle">已新增經銷商</h4>
+      <div id="admDealerList" class="admin-list-box">載入中...</div>
+    </div>
+
+    <!-- 分頁 4：首頁輪播圖管理 -->
+    <div id="tab-banner" class="admin-tab-content" style="display: none;">
+      <h4 class="section-subhead">上傳首頁輪播圖 (建議 1200x500px)</h4>
+      <div class="form-grid">
+        <div class="form-group"><label>標題</label><input type="text" id="bannerTitle"></div>
+        <div class="form-group">
+          <label>連動產品</label>
+          <select id="bannerProduct"><option value="">不指定</option></select>
+        </div>
+        <div class="form-group form-full"><label>輪播照片 *</label><input type="file" id="bannerFile" accept="image/*"></div>
+      </div>
+      <button class="btn-submit" onclick="submitBannerWithUpload()">上傳輪播圖</button>
+      <h4 class="admin-subtitle">已上架輪播圖</h4>
+      <div id="admBannerList" class="admin-list-box">載入中...</div>
+    </div>
+  </div>
+
+  <script src="script.admin.js"></script>
+</body>
+</html>
