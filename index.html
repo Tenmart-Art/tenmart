@@ -1,208 +1,879 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>天麥企業 | 專業運動用品代理與型錄</title>
+  <title>TENMART 運動用品｜專業網羽器材總代理</title>
   <style>
-    :root { --bg: #f4f5f6; --card: #ffffff; --text: #222; --muted: #666; --accent: #2c3e50; --border: #e0e2e5; }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; }
-    body { background: var(--bg); color: var(--text); line-height: 1.6; }
-    header { background: #1e242b; color: #fff; padding: 16px 24px; position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
-    .logo { font-size: 1.25rem; font-weight: 700; letter-spacing: 2px; }
-    nav { display: flex; gap: 20px; }
-    nav button { background: none; border: none; color: #ccc; font-size: 0.95rem; cursor: pointer; padding: 4px 0; border-bottom: 2px solid transparent; }
-    nav button.active, nav button:hover { color: #fff; border-bottom-color: #fff; }
-    .container { max-width: 1140px; margin: 28px auto; padding: 0 20px; }
-    .section { display: none; }
-    .section.active { display: block; }
-    /* 篩選與搜尋列 */
-    .filter-bar { background: var(--card); padding: 18px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 24px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-    .filter-bar input, .filter-bar select { padding: 10px 14px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.95rem; min-width: 180px; flex: 1; }
-    /* 產品卡片網格 */
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; display: flex; flex-direction: column; }
-    .card:hover { transform: translateY(-3px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
-    .card img { width: 100%; height: 220px; object-fit: contain; background: #fafafa; padding: 12px; }
-    .card-body { padding: 16px; flex: 1; display: flex; flex-direction: column; }
-    .badges { display: flex; gap: 6px; margin-bottom: 8px; }
-    .badge { font-size: 0.75rem; background: #eef0f2; color: #444; padding: 2px 8px; border-radius: 4px; }
-    .card-title { font-size: 1.05rem; font-weight: 600; margin-bottom: 8px; }
-    .card-price { margin-top: auto; font-weight: 700; color: var(--accent); font-size: 1.05rem; }
-    /* 經銷商與最新消息 */
-    .list-item { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 18px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
-    .btn-map { background: var(--accent); color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 6px; font-size: 0.85rem; }
-    /* 產品詳情彈窗 */
-    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 200; justify-content: center; align-items: center; padding: 20px; }
-    .modal.open { display: flex; }
-    .modal-content { background: #fff; max-width: 720px; width: 100%; border-radius: 10px; overflow: hidden; max-height: 90vh; overflow-y: auto; position: relative; }
-    .modal-close { position: absolute; top: 12px; right: 16px; font-size: 1.6rem; cursor: pointer; background: none; border: none; color: #555; }
-    .modal-body { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 28px; }
-    @media (max-width: 640px) { .modal-body { grid-template-columns: 1fr; } }
-    .modal-body img { width: 100%; max-height: 320px; object-fit: contain; background: #fafafa; border-radius: 6px; }
-    .specs-box { background: #f8f9fa; padding: 12px; border-radius: 6px; font-size: 0.9rem; white-space: pre-line; margin: 12px 0; }
-    .loading { text-align: center; padding: 60px; color: var(--muted); }
+    :root {
+      --primary: #0f2942;      /* 深海藍：專業運動品牌主色 */
+      --accent: #e11d48;       /* 競速紅：重點強調色 */
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { text-decoration: none; color: inherit; }
+
+    /* 頂部導覽列 */
+    header {
+      background: var(--primary);
+      color: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    }
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo {
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .logo span { color: var(--accent); }
+    nav ul {
+      display: flex;
+      list-style: none;
+      gap: 24px;
+      align-items: center;
+    }
+    nav a {
+      font-weight: 500;
+      font-size: 0.95rem;
+      transition: color 0.2s;
+    }
+    nav a:hover { color: #93c5fd; }
+    .btn-admin {
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 6px 14px;
+      border-radius: 6px;
+      color: #fff;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .btn-admin:hover { background: var(--accent); border-color: var(--accent); }
+
+    /* 主視覺 Hero Banner */
+    .hero {
+      background: linear-gradient(135deg, #0f2942 0%, #1e40af 100%);
+      color: #fff;
+      padding: 70px 20px;
+      text-align: center;
+      position: relative;
+    }
+    .hero h1 { font-size: 2.4rem; margin-bottom: 12px; letter-spacing: 1px; }
+    .hero p { font-size: 1.1rem; color: #cbd5e1; max-width: 650px; margin: 0 auto 24px; }
+    .hero-btn {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      padding: 12px 28px;
+      border-radius: 30px;
+      font-weight: 600;
+      transition: transform 0.2s;
+    }
+    .hero-btn:hover { transform: translateY(-2px); }
+
+    /* 通用區塊容器 */
+    section {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 60px 20px;
+    }
+    .section-title {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+    .section-title h2 {
+      font-size: 1.8rem;
+      color: var(--primary);
+      display: inline-block;
+      padding-bottom: 8px;
+      border-bottom: 3px solid var(--accent);
+    }
+    .section-title p { color: var(--muted); margin-top: 8px; font-size: 0.95rem; }
+
+    /* 品牌與類別篩選列 */
+    .filter-panel {
+      background: var(--surface);
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      margin-bottom: 30px;
+    }
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .filter-row:last-child { margin-bottom: 0; }
+    .filter-label {
+      font-weight: 700;
+      min-width: 60px;
+      color: var(--primary);
+    }
+    .chip {
+      padding: 6px 16px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: #f1f5f9;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+    .chip:hover { border-color: var(--primary); }
+    .chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* 產品網格卡片 */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 24px;
+    }
+    .product-card {
+      background: var(--surface);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+      transition: transform 0.2s, box-shadow 0.2s;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+    }
+    .product-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+    .product-img-wrap {
+      width: 100%;
+      height: 240px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 15px;
+      border-bottom: 1px solid var(--border);
+    }
+    .product-img-wrap img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+    .product-body { padding: 18px; flex: 1; display: flex; flex-direction: column; }
+    .product-tags {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .tag {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: #e2e8f0;
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .tag.cat { background: #fee2e2; color: var(--accent); }
+    .product-name { font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; }
+    .product-specs { font-size: 0.85rem; color: var(--muted); margin-bottom: 12px; flex: 1; }
+    .product-price { font-size: 1.15rem; font-weight: 800; color: var(--accent); }
+
+    /* 最新消息 & 經銷據點 */
+    .two-col-section {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+    }
+    @media (max-width: 768px) { .two-col-section { grid-template-columns: 1fr; } }
+    .card-box {
+      background: var(--surface);
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .news-item {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .news-item:last-child { border-bottom: none; }
+    .news-date { font-size: 0.8rem; color: var(--accent); font-weight: 600; }
+    .news-title { font-weight: 700; margin: 2px 0; }
+    .dealer-item {
+      padding: 12px;
+      background: #f8fafc;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      border-left: 4px solid var(--primary);
+    }
+
+    /* 頁尾 */
+    footer {
+      background: var(--primary);
+      color: #cbd5e1;
+      text-align: center;
+      padding: 35px 20px;
+      margin-top: 40px;
+      font-size: 0.9rem;
+    }
+
+    /* Modal 彈窗（產品詳情 & 後台管理） */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.7);
+      z-index: 200;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      overflow-y: auto;
+    }
+    .modal-box {
+      background: #fff;
+      width: 100%;
+      max-width: 750px;
+      border-radius: 14px;
+      padding: 28px;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+    }
+    .close-btn {
+      position: absolute;
+      top: 18px;
+      right: 20px;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    /* 後台表單樣式 */
+    .admin-tabs {
+      display: flex;
+      gap: 10px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 20px;
+    }
+    .tab-btn {
+      padding: 8px 16px;
+      border: none;
+      background: #f1f5f9;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .form-full { grid-column: 1 / -1; }
+    .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.95rem;
+    }
+    .btn-submit {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 12px;
+    }
+    .btn-submit:disabled { background: #94a3b8; }
+    .admin-list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+    .btn-del {
+      background: #fee2e2;
+      color: #dc2626;
+      border: none;
+      padding: 4px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+    .loader {
+      text-align: center;
+      padding: 40px;
+      color: var(--muted);
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
 
+<!-- 頂部導覽列 -->
 <header>
-  <div class="logo">TENMART 天麥企業</div>
-  <nav>
-    <button class="active" onclick="switchTab('products', this)">產品型錄</button>
-    <button onclick="switchTab('dealers', this)">經銷通路</button>
-    <button onclick="switchTab('news', this)">最新消息</button>
-  </nav>
+  <div class="nav-container">
+    <a href="#" class="logo">TEN<span>MART</span></a>
+    <nav>
+      <ul>
+        <li><a href="#products">產品中心</a></li>
+        <li><a href="#news-dealers">最新消息</a></li>
+        <li><a href="#news-dealers">經銷據點</a></li>
+        <li><button class="btn-admin" onclick="openAdminModal()">⚙️ 後台管理</button></li>
+      </ul>
+    </nav>
+  </div>
 </header>
 
-<div class="container">
-  <div id="loading" class="loading">資料載入中，請稍候...</div>
-
-  <!-- 1. 產品型錄 -->
-  <section id="sec-products" class="section active">
-    <div class="filter-bar">
-      <input type="text" id="searchInput" placeholder="搜尋產品名稱、規格或關鍵字..." oninput="renderProducts()">
-      <select id="brandFilter" onchange="renderProducts()"><option value="">全部品牌</option></select>
-      <select id="catFilter" onchange="renderProducts()"><option value="">全部類別</option></select>
-    </div>
-    <div id="productGrid" class="grid"></div>
-  </section>
-
-  <!-- 2. 經銷通路 -->
-  <section id="sec-dealers" class="section">
-    <div class="filter-bar">
-      <select id="regionFilter" onchange="renderDealers()"><option value="">全部地區</option></select>
-    </div>
-    <div id="dealerList"></div>
-  </section>
-
-  <!-- 3. 最新消息 -->
-  <section id="sec-news" class="section">
-    <div id="newsList"></div>
-  </section>
+<!-- 主視覺 -->
+<div class="hero">
+  <h1>專業網羽運動用品總代理</h1>
+  <p>嚴選國際頂級球拍、球線與專業運動裝備，為每一位熱愛揮拍的選手提供最堅實的後盾。</p>
+  <a href="#products" class="hero-btn">瀏覽全系列商品</a>
 </div>
 
-<!-- 產品詳情彈窗 -->
-<div id="productModal" class="modal" onclick="if(event.target===this) closeModal()">
-  <div class="modal-content">
-    <button class="modal-close" onclick="closeModal()">&times;</button>
-    <div class="modal-body" id="modalBody"></div>
+<!-- 產品中心 -->
+<section id="products">
+  <div class="section-title">
+    <h2>產品中心 PRODUCTS</h2>
+    <p>依品牌與器材類別篩選您的專屬裝備</p>
+  </div>
+
+  <!-- 品牌 & 類別篩選器 -->
+  <div class="filter-panel">
+    <div class="filter-row" id="brandFilterRow">
+      <span class="filter-label">品牌：</span>
+      <button class="chip active" onclick="selectBrand('ALL', this)">全部品牌</button>
+    </div>
+    <div class="filter-row" id="categoryFilterRow">
+      <span class="filter-label">類別：</span>
+      <button class="chip active" onclick="selectCategory('ALL', this)">全部類別</button>
+    </div>
+  </div>
+
+  <div id="productContainer" class="loader">載入產品資料中...</div>
+</section>
+
+<!-- 最新消息 & 經銷據點 -->
+<section id="news-dealers" style="padding-top: 10px;">
+  <div class="two-col-section">
+    <!-- 最新消息 -->
+    <div class="card-box">
+      <h3 style="color:var(--primary); margin-bottom:16px; border-bottom:2px solid var(--accent); padding-bottom:6px;">📢 最新消息 NEWS</h3>
+      <div id="newsContainer">載入中...</div>
+    </div>
+
+    <!-- 經銷據點 -->
+    <div class="card-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; border-bottom:2px solid var(--primary); padding-bottom:6px;">
+        <h3 style="color:var(--primary);">📍 經銷據點 DEALERS</h3>
+        <select id="regionFilter" onchange="renderDealers()" style="padding:4px 8px; border-radius:6px; border:1px solid #cbd5e1;">
+          <option value="ALL">全部地區</option>
+        </select>
+      </div>
+      <div id="dealersContainer">載入中...</div>
+    </div>
+  </div>
+</section>
+
+<!-- 頁尾 -->
+<footer>
+  <p><strong>TENMART 運動用品</strong>｜專業網球・羽球器材代理與批發</p>
+  <p style="margin-top:6px; font-size:0.8rem; opacity:0.8;">© 2026 TENMART Sports. All Rights Reserved.</p>
+</footer>
+
+<!-- 產品詳細資訊彈窗 -->
+<div class="modal-backdrop" id="productDetailModal" onclick="if(event.target===this) closeProductDetail()">
+  <div class="modal-box" style="max-width: 600px;">
+    <span class="close-btn" onclick="closeProductDetail()">&times;</span>
+    <div id="productDetailContent"></div>
+  </div>
+</div>
+
+<!-- 後台管理彈窗 -->
+<div class="modal-backdrop" id="adminModal">
+  <div class="modal-box">
+    <span class="close-btn" onclick="closeAdminModal()">&times;</span>
+    <h2 style="color:var(--primary); margin-bottom:14px;">⚙️ 網站內容與圖庫管理後台</h2>
+
+    <div class="admin-tabs">
+      <button class="tab-btn active" onclick="switchAdminTab('tab-product', this)">上架產品（含Drive傳圖）</button>
+      <button class="tab-btn" onclick="switchAdminTab('tab-setting', this)">品牌 / 類別管理</button>
+      <button class="tab-btn" onclick="switchAdminTab('tab-other', this)">消息與經銷商</button>
+    </div>
+
+    <!-- 分頁 1：上架產品（直接上傳照片至 Google Drive 品牌/類別資料夾） -->
+    <div id="tab-product" class="admin-tab-content">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>選擇品牌 *</label>
+          <select id="admBrand"></select>
+        </div>
+        <div class="form-group">
+          <label>選擇類別 *（可新增類別）</label>
+          <select id="admCategory" onchange="toggleNewCatInput()">
+            <option value="球拍">球拍</option>
+            <option value="球線">球線</option>
+            <option value="其他">其他</option>
+            <option value="__NEW__">+ 新增自訂類別...</option>
+          </select>
+          <input type="text" id="admNewCategory" placeholder="輸入新類別名稱（如：羽球鞋）" style="display:none; margin-top:6px; border-color:var(--accent);">
+        </div>
+        <div class="form-group">
+          <label>產品名稱 *</label>
+          <input type="text" id="admName" placeholder="例如：ASTROX 99 PRO">
+        </div>
+        <div class="form-group">
+          <label>建議售價</label>
+          <input type="text" id="admPrice" placeholder="例如：NT$ 7,200">
+        </div>
+        <div class="form-group form-full">
+          <label>上傳產品照片（自動存入 Drive 對應「品牌/類別」資料夾）*</label>
+          <input type="file" id="admImageFile" accept="image/*">
+          <small style="color:var(--muted);">系統會自動將照片上傳至 Google Drive 並填入圖片網址，無需手動貼連結。</small>
+        </div>
+        <div class="form-group form-full">
+          <label>產品規格</label>
+          <input type="text" id="admSpecs" placeholder="例如：4U / G5 / 建議磅數 20-28 lbs">
+        </div>
+        <div class="form-group form-full">
+          <label>產品特色說明</label>
+          <textarea id="admDesc" rows="3" placeholder="輸入詳細產品介紹..."></textarea>
+        </div>
+      </div>
+      <button class="btn-submit" id="btnSaveProduct" onclick="submitProductWithUpload()">上傳照片並儲存產品</button>
+
+      <h4 style="margin: 24px 0 10px; color:var(--primary);">已上架產品列表</h4>
+      <div id="admProductList" style="max-height:200px; overflow-y:auto; border:1px solid var(--border); border-radius:8px;"></div>
+    </div>
+
+    <!-- 分頁 2：品牌與類別管理 -->
+    <div id="tab-setting" class="admin-tab-content" style="display:none;">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>類型</label>
+          <select id="setType">
+            <option value="brand">品牌 (Brand)</option>
+            <option value="category">類別 (Category)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>名稱</label>
+          <input type="text" id="setName" placeholder="例如：YONEX 或 握把布">
+        </div>
+      </div>
+      <button class="btn-submit" onclick="submitSetting()">新增品牌 / 類別</button>
+      <div id="admSettingList" style="margin-top:16px; max-height:220px; overflow-y:auto; border:1px solid var(--border); border-radius:8px;"></div>
+    </div>
+
+    <!-- 分頁 3：最新消息與經銷商 -->
+    <div id="tab-other" class="admin-tab-content" style="display:none;">
+      <h4 style="margin-bottom:8px;">新增最新消息</h4>
+      <div class="form-grid">
+        <div class="form-group"><label>日期</label><input type="date" id="newsDate"></div>
+        <div class="form-group"><label>標題</label><input type="text" id="newsTitle"></div>
+        <div class="form-group form-full"><label>內容</label><input type="text" id="newsContent"></div>
+      </div>
+      <button class="btn-submit" onclick="submitNews()">發布消息</button>
+
+      <hr style="margin:20px 0; border:none; border-top:1px solid var(--border);">
+
+      <h4 style="margin-bottom:8px;">新增經銷據點</h4>
+      <div class="form-grid">
+        <div class="form-group"><label>地區（如：北部、中部、南部）</label><input type="text" id="dealerRegion"></div>
+        <div class="form-group"><label>店名</label><input type="text" id="dealerName"></div>
+        <div class="form-group"><label>電話</label><input type="text" id="dealerPhone"></div>
+        <div class="form-group"><label>地址</label><input type="text" id="dealerAddr"></div>
+      </div>
+      <button class="btn-submit" onclick="submitDealer()">新增經銷商</button>
+    </div>
   </div>
 </div>
 
 <script>
-  // === 請填入你部署好的 Google Apps Script 網址 ===
-  const GAS_URL = "https://script.google.com/macros/s/AKfycbxIKermRZvjIvGkd4IiuHUQqGbHC4x4AHkcqzXlBNlmBwviaHzYNxNROwzObM0jfiY2/exec";
+  // 已綁定你的 Google Apps Script 網頁應用程式網址
+  const API_URL = "https://script.google.com/macros/s/AKfycbxIKermRZvjIvGkd4IiuHUQqGbHC4x4AHkcqzXlBNlmBwviaHzYNxNROwzObM0jfiY2/exec";
 
-  let appData = { settings: [], products: [], dealers: [], news: [] };
+  let siteData = { settings: [], products: [], dealers: [], news: [] };
+  let currentBrand = "ALL";
+  let currentCategory = "ALL";
+  let adminPassword = "";
 
-  async function init() {
+  const defaultCategories = ["球拍", "球線", "其他"];
+
+  // 初始化載入資料
+  window.onload = () => {
+    fetchData();
+  };
+
+  async function fetchData() {
     try {
-      const res = await fetch(GAS_URL);
-      appData = await res.json();
-      document.getElementById("loading").style.display = "none";
-      populateFilters();
+      const res = await fetch(API_URL);
+      siteData = await res.json();
+      renderFilters();
       renderProducts();
-      renderDealers();
       renderNews();
-    } catch (e) {
-      document.getElementById("loading").innerText = "載入失敗，請確認 GAS_URL 是否正確設定。";
+      renderRegionOptions();
+      renderDealers();
+      renderAdminLists();
+    } catch (err) {
+      document.getElementById("productContainer").innerHTML = "資料載入失敗，請確認 Apps Script 部署權限設為「任何人」。";
     }
   }
 
-  function switchTab(tab, btn) {
-    document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+  // 渲染前台篩選按鈕（品牌 + 類別）
+  function renderFilters() {
+    const brands = [...new Set([
+      ...siteData.settings.filter(s => s.type === "brand").map(s => s.name),
+      ...siteData.products.map(p => p.brand)
+    ])].filter(Boolean);
+
+    const categories = [...new Set([
+      ...defaultCategories,
+      ...siteData.settings.filter(s => s.type === "category").map(s => s.name),
+      ...siteData.products.map(p => p.category)
+    ])].filter(Boolean);
+
+    const brandRow = document.getElementById("brandFilterRow");
+    brandRow.innerHTML = `<span class="filter-label">品牌：</span>
+      <button class="chip ${currentBrand === 'ALL' ? 'active' : ''}" onclick="selectBrand('ALL', this)">全部品牌</button>` +
+      brands.map(b => `<button class="chip ${currentBrand === b ? 'active' : ''}" onclick="selectBrand('${b}', this)">${b}</button>`).join("");
+
+    const catRow = document.getElementById("categoryFilterRow");
+    catRow.innerHTML = `<span class="filter-label">類別：</span>
+      <button class="chip ${currentCategory === 'ALL' ? 'active' : ''}" onclick="selectCategory('ALL', this)">全部類別</button>` +
+      categories.map(c => `<button class="chip ${currentCategory === c ? 'active' : ''}" onclick="selectCategory('${c}', this)">${c}</button>`).join("");
+
+    // 同步更新後台下拉選單
+    const admBrand = document.getElementById("admBrand");
+    admBrand.innerHTML = brands.length
+      ? brands.map(b => `<option value="${b}">${b}</option>`).join("")
+      : `<option value="">請先至「品牌/類別管理」新增品牌</option>`;
+
+    const admCategory = document.getElementById("admCategory");
+    admCategory.innerHTML = categories.map(c => `<option value="${c}">${c}</option>`).join("") +
+      `<option value="__NEW__">+ 新增自訂類別...</option>`;
+  }
+
+  function selectBrand(brand, btn) {
+    currentBrand = brand;
+    document.querySelectorAll("#brandFilterRow .chip").forEach(c => c.classList.remove("active"));
     btn.classList.add("active");
-    document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
-    document.getElementById("sec-" + tab).classList.add("active");
+    renderProducts();
   }
 
-  function populateFilters() {
-    const brands = appData.settings.filter(s => s.type === "brand").map(s => s.name);
-    const cats = appData.settings.filter(s => s.type === "category").map(s => s.name);
-    const regions = [...new Set(appData.dealers.map(d => d.region).filter(Boolean))];
-
-    brands.forEach(b => document.getElementById("brandFilter").innerHTML += `<option value="${b}">${b}</option>`);
-    cats.forEach(c => document.getElementById("catFilter").innerHTML += `<option value="${c}">${c}</option>`);
-    regions.forEach(r => document.getElementById("regionFilter").innerHTML += `<option value="${r}">${r}</option>`);
+  function selectCategory(cat, btn) {
+    currentCategory = cat;
+    document.querySelectorAll("#categoryFilterRow .chip").forEach(c => c.classList.remove("active"));
+    btn.classList.add("active");
+    renderProducts();
   }
 
+  // 渲染產品卡片
   function renderProducts() {
-    const kw = document.getElementById("searchInput").value.toLowerCase();
-    const brand = document.getElementById("brandFilter").value;
-    const cat = document.getElementById("catFilter").value;
-
-    const list = appData.products.filter(p => {
-      if (p.status === "hidden") return false;
-      if (brand && p.brand !== brand) return false;
-      if (cat && p.category !== cat) return false;
-      const text = `${p.name} ${p.brand} ${p.category} ${p.specs} ${p.description}`.toLowerCase();
-      return text.includes(kw);
+    const container = document.getElementById("productContainer");
+    const filtered = siteData.products.filter(p => {
+      if (p.status && p.status !== "active") return false;
+      const matchBrand = currentBrand === "ALL" || p.brand === currentBrand;
+      const matchCat = currentCategory === "ALL" || p.category === currentCategory;
+      return matchBrand && matchCat;
     });
 
-    const grid = document.getElementById("productGrid");
-    if (!list.length) {
-      grid.innerHTML = `<p style="color:#888;">找不到符合條件的產品。</p>`;
+    if (filtered.length === 0) {
+      container.className = "loader";
+      container.innerHTML = "目前此分類尚無商品資料。";
       return;
     }
 
-    grid.innerHTML = list.map(p => `
-      <div class="card" onclick='openModal(${JSON.stringify(p).replace(/'/g, "&apos;")})'>
-        <img src="${p.image || 'https://via.placeholder.com/300?text=No+Image'}" alt="${p.name}">
-        <div class="card-body">
-          <div class="badges">
-            ${p.brand ? `<span class="badge">${p.brand}</span>` : ''}
-            ${p.category ? `<span class="badge">${p.category}</span>` : ''}
+    container.className = "product-grid";
+    container.innerHTML = filtered.map(p => `
+      <div class="product-card" onclick='showProductDetail(${JSON.stringify(p).replace(/'/g, "&#39;")})'>
+        <div class="product-img-wrap">
+          <img src="${p.image || 'https://via.placeholder.com/300x300?text=No+Image'}" alt="${p.name}" loading="lazy">
+        </div>
+        <div class="product-body">
+          <div class="product-tags">
+            <span class="tag">${p.brand || '精選'}</span>
+            <span class="tag cat">${p.category || '器材'}</span>
           </div>
-          <div class="card-title">${p.name}</div>
-          <div class="card-price">${p.price || '洽詢經銷商'}</div>
+          <div class="product-name">${p.name}</div>
+          <div class="product-specs">${p.specs || ''}</div>
+          <div class="product-price">${p.price || '洽詢經銷商'}</div>
         </div>
       </div>
     `).join("");
   }
 
-  function openModal(p) {
-    document.getElementById("modalBody").innerHTML = `
-      <div><img src="${p.image || 'https://via.placeholder.com/300?text=No+Image'}" alt="${p.name}"></div>
-      <div>
-        <div class="badges"><span class="badge">${p.brand}</span><span class="badge">${p.category}</span></div>
-        <h2 style="margin-bottom:8px;">${p.name}</h2>
-        <div style="font-size:1.2rem;font-weight:700;color:#2c3e50;margin-bottom:12px;">${p.price || ''}</div>
-        ${p.specs ? `<strong>產品規格</strong><div class="specs-box">${p.specs}</div>` : ''}
-        ${p.description ? `<strong>產品說明</strong><p style="font-size:0.95rem;color:#444;white-space:pre-line;margin-top:6px;">${p.description}</p>` : ''}
+  function showProductDetail(p) {
+    document.getElementById("productDetailContent").innerHTML = `
+      <div style="text-align:center; margin-bottom:16px;">
+        <img src="${p.image || ''}" style="max-height:320px; max-width:100%; object-fit:contain;">
       </div>
+      <div class="product-tags"><span class="tag">${p.brand}</span><span class="tag cat">${p.category}</span></div>
+      <h2 style="margin:8px 0; color:var(--primary);">${p.name}</h2>
+      <div class="product-price" style="margin-bottom:12px;">${p.price || ''}</div>
+      <p style="background:#f1f5f9; padding:10px; border-radius:8px; font-size:0.9rem; margin-bottom:12px;"><strong>規格：</strong>${p.specs || '無'}</p>
+      <p style="white-space:pre-line; color:var(--text);">${p.description || ''}</p>
     `;
-    document.getElementById("productModal").classList.add("open");
+    document.getElementById("productDetailModal").style.display = "flex";
+  }
+  function closeProductDetail() { document.getElementById("productDetailModal").style.display = "none"; }
+
+  // 渲染最新消息
+  function renderNews() {
+    const el = document.getElementById("newsContainer");
+    if (!siteData.news.length) { el.innerHTML = "<p style='color:var(--muted)'>目前無最新消息</p>"; return; }
+    el.innerHTML = siteData.news.map(n => `
+      <div class="news-item">
+        <div class="news-date">${String(n.date).split('T')[0]}</div>
+        <div class="news-title">${n.title}</div>
+        <div style="font-size:0.9rem; color:var(--muted);">${n.content}</div>
+      </div>
+    `).join("");
   }
 
-  function closeModal() { document.getElementById("productModal").classList.remove("open"); }
+  // 渲染經銷據點
+  function renderRegionOptions() {
+    const regions = [...new Set(siteData.dealers.map(d => d.region))].filter(Boolean);
+    const sel = document.getElementById("regionFilter");
+    sel.innerHTML = `<option value="ALL">全部地區</option>` + regions.map(r => `<option value="${r}">${r}</option>`).join("");
+  }
 
   function renderDealers() {
     const region = document.getElementById("regionFilter").value;
-    const list = appData.dealers.filter(d => !region || d.region === region);
-    document.getElementById("dealerList").innerHTML = list.map(d => `
-      <div class="list-item">
-        <div>
-          <span class="badge">${d.region}</span>
-          <strong style="margin-left:8px;font-size:1.05rem;">${d.name}</strong>
-          <div style="color:#555;font-size:0.9rem;margin-top:4px;">電話：${d.phone} ｜ 地址：${d.address}</div>
-        </div>
-        <a class="btn-map" target="_blank" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(d.address)}">開啟地圖</a>
+    const list = siteData.dealers.filter(d => region === "ALL" || d.region === region);
+    const el = document.getElementById("dealersContainer");
+    if (!list.length) { el.innerHTML = "<p style='color:var(--muted)'>尚無經銷商資料</p>"; return; }
+    el.innerHTML = list.map(d => `
+      <div class="dealer-item">
+        <strong>[${d.region}] ${d.name}</strong>
+        <div style="font-size:0.88rem; color:var(--muted); margin-top:4px;">📞 ${d.phone} ｜ 📍 ${d.address}</div>
       </div>
-    `).join("") || `<p style="color:#888;">尚無經銷商資料。</p>`;
+    `).join("");
   }
 
-  function renderNews() {
-    document.getElementById("newsList").innerHTML = appData.news.slice().reverse().map(n => `
-      <div class="list-item" style="display:block;">
-        <div style="font-size:0.85rem;color:#888;">${n.date}</div>
-        <h3 style="margin:4px 0 8px;">${n.title}</h3>
-        <p style="color:#444;white-space:pre-line;">${n.content}</p>
-      </div>
-    `).join("") || `<p style="color:#888;">目前沒有最新消息。</p>`;
+  // ================= 後台管理功能 =================
+  function openAdminModal() {
+    if (!adminPassword) {
+      const pwd = prompt("請輸入後台管理密碼：");
+      if (!pwd) return;
+      adminPassword = pwd;
+    }
+    document.getElementById("adminModal").style.display = "flex";
+  }
+  function closeAdminModal() { document.getElementById("adminModal").style.display = "none"; }
+
+  function switchAdminTab(tabId, btn) {
+    document.querySelectorAll(".admin-tab-content").forEach(t => t.style.display = "none");
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById(tabId).style.display = "block";
+    btn.classList.add("active");
   }
 
-  init();
+  function toggleNewCatInput() {
+    const val = document.getElementById("admCategory").value;
+    document.getElementById("admNewCategory").style.display = val === "__NEW__" ? "block" : "none";
+  }
+
+  async function postApi(payload) {
+    payload.password = adminPassword;
+    const res = await fetch(API_URL, {
+      method: "POST",
+      body: JSON.stringify(payload)
+    });
+    const json = await res.json();
+    if (!json.success && json.message === "管理密碼錯誤") {
+      adminPassword = "";
+      alert("管理密碼錯誤，請重新登入！");
+    }
+    return json;
+  }
+
+  // 核心功能：先上傳圖片到 Google Drive「品牌/類別」資料夾，再寫入 Google Sheet Products
+  async function submitProductWithUpload() {
+    const brand = document.getElementById("admBrand").value;
+    const catSelect = document.getElementById("admCategory").value;
+    const newCat = document.getElementById("admNewCategory").value.trim();
+    const category = catSelect === "__NEW__" ? newCat : catSelect;
+
+    const name = document.getElementById("admName").value.trim();
+    const price = document.getElementById("admPrice").value.trim();
+    const specs = document.getElementById("admSpecs").value.trim();
+    const description = document.getElementById("admDesc").value.trim();
+    const fileInput = document.getElementById("admImageFile");
+
+    if (!brand) return alert("請先選擇或新增品牌！");
+    if (!category) return alert("請選擇或輸入類別名稱！");
+    if (!name) return alert("請輸入產品名稱！");
+    if (!fileInput.files.length) return alert("請選擇要上傳的產品照片！");
+
+    const btn = document.getElementById("btnSaveProduct");
+    btn.disabled = true;
+    btn.textContent = "⏳ 正在上傳照片至 Google Drive...";
+
+    try {
+      // 如果有輸入全新類別，順便寫入 Settings 工作表保存
+      if (catSelect === "__NEW__" && newCat) {
+        await postApi({ action: "addSetting", type: "category", name: newCat });
+      }
+
+      const file = fileInput.files[0];
+      const base64Data = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+
+      // 1. 呼叫 uploadImage 存入 Google Drive「品牌 / 類別」資料夾
+      const uploadRes = await postApi({
+        action: "uploadImage",
+        data: {
+          base64Data,
+          fileName: file.name,
+          mimeType: file.type,
+          brand,
+          category
+        }
+      });
+
+      if (!uploadRes.success) {
+        throw new Error(uploadRes.message || "圖片上傳失敗");
+      }
+
+      btn.textContent = "⏳ 正在寫入產品資料表...";
+
+      // 2. 取得圖片 URL 後寫入 Products 工作表
+      const saveRes = await postApi({
+        action: "saveProduct",
+        data: {
+          brand,
+          category,
+          name,
+          price,
+          image: uploadRes.imageUrl,
+          specs,
+          description,
+          status: "active"
+        }
+      });
+
+      if (saveRes.success) {
+        alert(`✅ 上架成功！照片已存入 Drive「${uploadRes.folderPath}」資料夾。`);
+        document.getElementById("admName").value = "";
+        document.getElementById("admPrice").value = "";
+        document.getElementById("admSpecs").value = "";
+        document.getElementById("admDesc").value = "";
+        fileInput.value = "";
+        fetchData();
+      } else {
+        throw new Error(saveRes.message);
+      }
+    } catch (err) {
+      alert("❌ 發生錯誤：" + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "上傳照片並儲存產品";
+    }
+  }
+
+  async function submitSetting() {
+    const type = document.getElementById("setType").value;
+    const name = document.getElementById("setName").value.trim();
+    if (!name) return alert("請輸入名稱");
+    const res = await postApi({ action: "addSetting", type, name });
+    if (res.success) {
+      document.getElementById("setName").value = "";
+      fetchData();
+    }
+  }
+
+  async function deleteSetting(type, name) {
+    if (!confirm(`確定刪除 ${name}？`)) return;
+    const res = await postApi({ action: "deleteSetting", type, name });
+    if (res.success) fetchData();
+  }
+
+  async function deleteItem(sheet, id) {
+    if (!confirm("確定刪除此筆資料？")) return;
+    const res = await postApi({ action: "deleteById", sheet, id });
+    if (res.success) fetchData();
+  }
+
+  async function submitNews() {
+    const res = await postApi({
+      action: "addNews",
+      data: {
+        date: document.getElementById("newsDate").value,
+        title: document.getElementById("newsTitle").value,
+        content: document.getElementById("newsContent").value
+      }
+    });
+    if (res.success) { alert("已新增消息"); fetchData(); }
+  }
+
+  async function submitDealer() {
+    const res = await postApi({
+      action: "addDealer",
+      data: {
+        region: document.getElementById("dealerRegion").value,
+        name: document.getElementById("dealerName").value,
+        phone: document.getElementById("dealerPhone").value,
+        address: document.getElementById("dealerAddr").value
+      }
+    });
+    if (res.success) { alert("已新增經銷商"); fetchData(); }
+  }
+
+  function renderAdminLists() {
+    document.getElementById("admProductList").innerHTML = siteData.products.map(p => `
+      <div class="admin-list-item">
+        <span><strong>[${p.brand} / ${p.category}]</strong> ${p.name}</span>
+        <button class="btn-del" onclick="deleteItem('Products', '${p.id}')">刪除</button>
+      </div>
+    `).join("");
+
+    document.getElementById("admSettingList").innerHTML = siteData.settings.map(s => `
+      <div class="admin-list-item">
+        <span>[${s.type === 'brand' ? '品牌' : '類別'}] ${s.name}</span>
+        <button class="btn-del" onclick="deleteSetting('${s.type}', '${s.name}')">刪除</button>
+      </div>
+    `).join("");
+  }
 </script>
+
 </body>
 </html>
