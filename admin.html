@@ -23,7 +23,6 @@
       <button class="tool-btn" onclick="fetchData()">🔄 重新載入資料</button>
     </div>
 
-    <!-- 4 個頁籤 -->
     <div class="admin-tabs">
       <button class="tab-btn active" onclick="switchAdminTab('tab-product', this)">📦 產品上架與修改</button>
       <button class="tab-btn" onclick="switchAdminTab('tab-setting', this)">🏷️ 品牌與分類管理</button>
@@ -31,9 +30,7 @@
       <button class="tab-btn" onclick="switchAdminTab('tab-banner', this)">🖼️ 首頁輪播 Banner</button>
     </div>
 
-    <!-- 分頁 1：產品上架與修改 -->
     <div id="tab-product" class="admin-tab-content">
-      
       <div id="productEditBanner" class="edit-banner hidden">
         <span>✏️ 目前正在修改商品：<strong id="editingProductTitle"></strong></span>
         <button type="button" class="tool-btn btn-sm" onclick="resetProductForm()">取消修改</button>
@@ -95,7 +92,6 @@
       
       <button class="btn-submit" id="btnSaveProduct" onclick="submitProductWithUpload()">💾 確認儲存並寫入 Google Sheets</button>
 
-      <!-- 手風琴折疊：已上架商品清單 -->
       <details class="admin-accordion">
         <summary class="accordion-header">
           <span>📋 已上架商品清單 <small id="countProduct" class="badge-count">(0)</small></span>
@@ -107,7 +103,6 @@
       </details>
     </div>
 
-    <!-- 分頁 2：品牌與分類管理 -->
     <div id="tab-setting" class="admin-tab-content" style="display: none;">
       <h4 class="section-subhead">新增品牌、類別或運動項目</h4>
       <div class="form-grid">
@@ -126,7 +121,6 @@
       </div>
       <button class="btn-submit" onclick="submitSetting()">➕ 新增至系統</button>
 
-      <!-- 手風琴折疊：現有設定清單 -->
       <details class="admin-accordion">
         <summary class="accordion-header">
           <span>🏷️ 現有自訂品牌、類別與運動項目 <small id="countSetting" class="badge-count">(0)</small></span>
@@ -138,7 +132,6 @@
       </details>
     </div>
 
-    <!-- 分頁 3：最新消息與經銷商 -->
     <div id="tab-other" class="admin-tab-content" style="display: none;">
       <h4 class="section-subhead">發布最新消息</h4>
       <div class="form-grid">
@@ -149,7 +142,6 @@
       </div>
       <button class="btn-submit" onclick="submitNewsWithImage()">發布消息</button>
 
-      <!-- 手風琴折疊：已發布消息 -->
       <details class="admin-accordion">
         <summary class="accordion-header">
           <span>📢 已發布最新消息 <small id="countNews" class="badge-count">(0)</small></span>
@@ -171,7 +163,6 @@
       </div>
       <button class="btn-submit" onclick="submitDealer()">新增經銷商</button>
 
-      <!-- 手風琴折疊：已新增經銷商 -->
       <details class="admin-accordion">
         <summary class="accordion-header">
           <span>📍 已新增經銷商名單 <small id="countDealer" class="badge-count">(0)</small></span>
@@ -183,7 +174,6 @@
       </details>
     </div>
 
-    <!-- 分頁 4：首頁輪播圖 -->
     <div id="tab-banner" class="admin-tab-content" style="display: none;">
       <h4 class="section-subhead">上傳首頁輪播圖 (建議比例 21:9)</h4>
       <div class="form-grid">
@@ -196,7 +186,6 @@
       </div>
       <button class="btn-submit" onclick="submitBannerWithUpload()">上傳輪播圖</button>
 
-      <!-- 手風琴折疊：已上架輪播圖 -->
       <details class="admin-accordion">
         <summary class="accordion-header">
           <span>🖼️ 已上架首頁輪播圖 <small id="countBanner" class="badge-count">(0)</small></span>
