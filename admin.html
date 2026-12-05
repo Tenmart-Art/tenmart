@@ -13,7 +13,7 @@
       <a href="index.html" class="logo-left">
         <img src="log.gif" alt="TENMART 天麥企業" class="logo-img">
       </a>
-      <a href="index.html" class="tool-btn" style="text-decoration:none;">← 返回前台網站</a>
+      <a href="index.html" class="tool-btn">← 返回前台網站</a>
     </div>
   </header>
 
@@ -34,9 +34,9 @@
     <!-- 分頁 1：產品上架與修改 -->
     <div id="tab-product" class="admin-tab-content">
       
-      <div id="productEditBanner" class="edit-banner hidden" style="background:#fef2f2; border:1px solid #fecaca; padding:10px 14px; border-radius:6px; display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+      <div id="productEditBanner" class="edit-banner hidden">
         <span>✏️ 目前正在修改商品：<strong id="editingProductTitle"></strong></span>
-        <button type="button" class="tool-btn" onclick="resetProductForm()" style="padding:4px 10px; font-size:0.85rem;">取消修改</button>
+        <button type="button" class="tool-btn btn-sm" onclick="resetProductForm()">取消修改</button>
       </div>
 
       <input type="hidden" id="editProductId">
@@ -86,8 +86,8 @@
 
         <div class="form-group form-full">
           <label>9. 上架狀態 (Status)</label>
-          <label style="display:flex; align-items:center; gap:8px; margin-top:6px; cursor:pointer;">
-            <input type="checkbox" id="admStatus" checked style="width:18px; height:18px;">
+          <label class="checkbox-inline">
+            <input type="checkbox" id="admStatus" checked>
             <span>在前台顯示此商品</span>
           </label>
         </div>
@@ -95,8 +95,16 @@
       
       <button class="btn-submit" id="btnSaveProduct" onclick="submitProductWithUpload()">💾 確認儲存並寫入 Google Sheets</button>
 
-      <h4 class="admin-subtitle" style="margin-top:24px; font-weight:700; color:var(--primary);">📋 已上架商品清單（可直接勾選切換狀態並點擊「儲存變更」）</h4>
-      <div id="admProductList" class="admin-list-box">載入中...</div>
+      <!-- 手風琴折疊：已上架商品清單 -->
+      <details class="admin-accordion">
+        <summary class="accordion-header">
+          <span>📋 已上架商品清單 <small id="countProduct" class="badge-count">(0)</small></span>
+          <span class="accordion-hint">點擊展開管理 / 狀態切換</span>
+        </summary>
+        <div class="accordion-body">
+          <div id="admProductList" class="admin-list-box">載入中...</div>
+        </div>
+      </details>
     </div>
 
     <!-- 分頁 2：品牌與分類管理 -->
@@ -117,8 +125,17 @@
         </div>
       </div>
       <button class="btn-submit" onclick="submitSetting()">➕ 新增至系統</button>
-      <h4 class="admin-subtitle" style="margin-top:20px; font-weight:700;">現有品牌、類別與運動項目清單</h4>
-      <div id="admSettingList" class="admin-list-box mt-16">載入中...</div>
+
+      <!-- 手風琴折疊：現有設定清單 -->
+      <details class="admin-accordion">
+        <summary class="accordion-header">
+          <span>🏷️ 現有自訂品牌、類別與運動項目 <small id="countSetting" class="badge-count">(0)</small></span>
+          <span class="accordion-hint">點擊展開檢視或刪除</span>
+        </summary>
+        <div class="accordion-body">
+          <div id="admSettingList" class="admin-list-box">載入中...</div>
+        </div>
+      </details>
     </div>
 
     <!-- 分頁 3：最新消息與經銷商 -->
@@ -131,10 +148,20 @@
         <div class="form-group form-full"><label>內容</label><textarea id="newsContent" rows="3"></textarea></div>
       </div>
       <button class="btn-submit" onclick="submitNewsWithImage()">發布消息</button>
-      <h4 class="admin-subtitle" style="margin-top:20px; font-weight:700;">已發布消息</h4>
-      <div id="admNewsList" class="admin-list-box">載入中...</div>
 
-      <hr style="margin:24px 0; border:0; border-top:1px solid var(--border);">
+      <!-- 手風琴折疊：已發布消息 -->
+      <details class="admin-accordion">
+        <summary class="accordion-header">
+          <span>📢 已發布最新消息 <small id="countNews" class="badge-count">(0)</small></span>
+          <span class="accordion-hint">點擊展開管理</span>
+        </summary>
+        <div class="accordion-body">
+          <div id="admNewsList" class="admin-list-box">載入中...</div>
+        </div>
+      </details>
+
+      <hr class="admin-divider">
+
       <h4 class="section-subhead">新增經銷據點</h4>
       <div class="form-grid">
         <div class="form-group"><label>地區</label><input type="text" id="dealerRegion" placeholder="北部"></div>
@@ -143,8 +170,17 @@
         <div class="form-group"><label>地址</label><input type="text" id="dealerAddr"></div>
       </div>
       <button class="btn-submit" onclick="submitDealer()">新增經銷商</button>
-      <h4 class="admin-subtitle" style="margin-top:20px; font-weight:700;">已新增經銷商</h4>
-      <div id="admDealerList" class="admin-list-box">載入中...</div>
+
+      <!-- 手風琴折疊：已新增經銷商 -->
+      <details class="admin-accordion">
+        <summary class="accordion-header">
+          <span>📍 已新增經銷商名單 <small id="countDealer" class="badge-count">(0)</small></span>
+          <span class="accordion-hint">點擊展開管理</span>
+        </summary>
+        <div class="accordion-body">
+          <div id="admDealerList" class="admin-list-box">載入中...</div>
+        </div>
+      </details>
     </div>
 
     <!-- 分頁 4：首頁輪播圖 -->
@@ -159,8 +195,17 @@
         <div class="form-group form-full"><label>輪播照片 *</label><input type="file" id="bannerFile" accept="image/*"></div>
       </div>
       <button class="btn-submit" onclick="submitBannerWithUpload()">上傳輪播圖</button>
-      <h4 class="admin-subtitle" style="margin-top:20px; font-weight:700;">已上架輪播圖</h4>
-      <div id="admBannerList" class="admin-list-box">載入中...</div>
+
+      <!-- 手風琴折疊：已上架輪播圖 -->
+      <details class="admin-accordion">
+        <summary class="accordion-header">
+          <span>🖼️ 已上架首頁輪播圖 <small id="countBanner" class="badge-count">(0)</small></span>
+          <span class="accordion-hint">點擊展開檢視或刪除</span>
+        </summary>
+        <div class="accordion-body">
+          <div id="admBannerList" class="admin-list-box">載入中...</div>
+        </div>
+      </details>
     </div>
   </div>
 
