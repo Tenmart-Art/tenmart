@@ -9,12 +9,8 @@ let currentLang = "zh";
 window.onload = () => { fetchData(); };
 
 function checkAdminPassword() {
-  const pwd = prompt("請輸入管理員密碼：");
-  if (pwd === "tenmart2026") {
-    window.location.href = "admin.html";
-  } else if (pwd !== null) {
-    alert("密碼錯誤！");
-  }
+  // 前台只負責導向，不作嚴格密碼驗證（真正安全保護在後端 Code.gs）
+  window.location.href = "admin.html";
 }
 
 function toggleLang() {
@@ -23,13 +19,13 @@ function toggleLang() {
   updateTexts();
   renderFilterDropdowns();
   renderProducts();
+  renderHomeFeatured();
 }
 
 function updateTexts() {
   const t = langData[currentLang];
   document.title = t.title;
   document.getElementById("navProductsBtn").innerText = t.products;
-  document.getElementById("navDealersBtn").innerText = t.dealers;
   document.getElementById("navBlogBtn").innerText = t.blog;
   document.getElementById("navContactBtn").innerText = t.contact;
   document.getElementById("navStoreBtn").innerText = t.store;
@@ -43,6 +39,8 @@ function updateTexts() {
   document.getElementById("newsHeaderTitle").innerText = t.newsTitle;
   document.getElementById("lineFloatText").innerText = t.lineText;
   document.getElementById("backBtn").innerText = t.back;
+  document.getElementById("homeFeaturedTitle").innerText = t.homeFeaturedTitle || "🔥 新品上市 NEW ARRIVALS";
+  document.getElementById("homeViewAllLink").innerText = t.homeViewAllLink || "查看全部 →";
 }
 
 function toggleSearchBox() {
@@ -80,6 +78,7 @@ async function fetchData() {
     const res = await fetch(API_URL);
     siteData = await res.json();
     renderBanners();
+    renderHomeFeatured(); // 補上這行，確保首頁新品能正常載入渲染
     renderFilterDropdowns();
     renderProducts();
     renderNews();
@@ -125,6 +124,7 @@ function goToSlide(index) {
   const slides = document.querySelectorAll(".banner-slide");
   const dots = document.querySelectorAll(".banner-dots .dot");
   if (!slides.length) return;
+  currentSlide = (index + slides.length) + slides.length % slides.length;
   currentSlide = (index + slides.length) % slides.length;
   slides.forEach((s, i) => s.classList.toggle("active", i === currentSlide));
   dots.forEach((d, i) => d.classList.toggle("active", i === currentSlide));
@@ -138,6 +138,35 @@ function changeSlide(step) {
 function startAutoSlide() {
   if (slideTimer) clearInterval(slideTimer);
   slideTimer = setInterval(() => goToSlide(currentSlide + 1), 4000);
+}
+
+function renderHomeFeatured() {
+  const container = document.getElementById("homeFeaturedGrid");
+  if (!container) return;
+
+  const activeProds = siteData.products.filter(p => !p.status || p.status === "active");
+  let featured = activeProds.filter(p => String(p.isNew) === "true");
+  if (featured.length < 8) {
+    const others = activeProds.filter(p => String(p.isNew) !== "true");
+    featured = [...featured, ...others].slice(0, 8);
+  } else {
+    featured = featured.slice(0, 8);
+  }
+
+  if (!featured.length) {
+    container.innerHTML = "<div class='loader'>尚無商品資料</div>";
+    return;
+  }
+  container.innerHTML = featured.map(p => `
+    <div class="product-card" onclick="showSection('products'); showProductDetail('${p.id}')">
+      <div class="product-img-wrap"><img src="${p.image}" alt="${p.name}" loading="lazy"></div>
+      <div class="product-body">
+        <div class="product-brand">${p.brand || ''} / ${p.category || ''} [${p.sport || '不分'}]</div>
+        <div class="product-name">${p.name}</div>
+        ${p.price ? `<div class="product-price">${p.price}</div>` : ''}
+      </div>
+    </div>
+  `).join("");
 }
 
 function renderFilterDropdowns() {
@@ -275,33 +304,4 @@ function renderDealers() {
   const el = document.getElementById("dealersContainer");
   if (!list.length) { el.innerHTML = "<p class='loader'>尚無經銷商資料</p>"; return; }
   el.innerHTML = list.map(d => `<div class="dealer-item"><strong>[${d.region}] ${d.name}</strong><div class="dealer-info">📞 ${d.phone} ｜ 📍 ${d.address}</div></div>`).join("");
-}
-function renderHomeFeatured() {
-  const container = document.getElementById("homeFeaturedGrid");
-  if (!container) return;
-
-  const activeProds = siteData.products.filter(p => !p.status || p.status === "active");
-  // 優先抓取後台勾選為新品上市的產品，若不足則補上排在前面的商品
-  let featured = activeProds.filter(p => String(p.isNew) === "true");
-  if (featured.length < 8) {
-    const others = activeProds.filter(p => String(p.isNew) !== "true");
-    featured = [...featured, ...others].slice(0, 8);
-  } else {
-    featured = featured.slice(0, 8);
-  }
-
-  if (!featured.length) {
-    container.innerHTML = "<div class='loader'>尚無商品資料</div>";
-    return;
-  }
-  container.innerHTML = featured.map(p => `
-    <div class="product-card" onclick="showSection('products'); showProductDetail('${p.id}')">
-      <div class="product-img-wrap"><img src="${p.image}" alt="${p.name}" loading="lazy"></div>
-      <div class="product-body">
-        <div class="product-brand">${p.brand || ''} / ${p.category || ''} [${p.sport || '不分'}]</div>
-        <div class="product-name">${p.name}</div>
-        ${p.price ? `<div class="product-price">${p.price}</div>` : ''}
-      </div>
-    </div>
-  `).join("");
 }
