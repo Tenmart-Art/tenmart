@@ -10,9 +10,7 @@
 
   <header class="hero-header">
     <div class="header-inner">
-      <a href="index.html" class="logo-left">
-        <img src="log.gif" alt="TENMART 天麥企業" class="logo-img">
-      </a>
+      <a href="index.html" class="logo-area-link" title="返回前台網站"></a>
       <a href="index.html" class="tool-btn">← 返回前台網站</a>
     </div>
   </header>
@@ -27,9 +25,10 @@
       <button class="tab-btn active" onclick="switchAdminTab('tab-product', this)">📦 產品上架與修改</button>
       <button class="tab-btn" onclick="switchAdminTab('tab-setting', this)">🏷️ 品牌與分類管理</button>
       <button class="tab-btn" onclick="switchAdminTab('tab-other', this)">📢 消息與經銷據點</button>
-      <button class="tab-btn" onclick="switchAdminTab('tab-banner', this)">🖼️ 首頁輪播 Banner</button>
+      <button class="tab-btn" onclick="switchAdminTab('tab-banner', this)">🖼️ 首頁專區管理 (Banner & 新品)</button>
     </div>
 
+    <!-- 分頁 1：產品上架與修改 -->
     <div id="tab-product" class="admin-tab-content">
       <div id="productEditBanner" class="edit-banner hidden">
         <span>✏️ 目前正在修改商品：<strong id="editingProductTitle"></strong></span>
@@ -86,14 +85,12 @@
       
       <button class="btn-submit" id="btnSaveProduct" onclick="submitProductWithUpload()">💾 確認儲存並寫入 Google Sheets (自動置頂)</button>
 
-      <!-- 手風琴折疊：已上架商品清單 -->
       <details class="admin-accordion">
         <summary class="accordion-header">
           <span>📋 已上架商品清單 <small id="countProduct" class="badge-count">(0)</small></span>
           <span class="accordion-hint">可上下拖曳排序 / 點擊展開管理</span>
         </summary>
         <div class="accordion-body">
-          <!-- Q2: 品牌與類別篩選列 -->
           <div class="admin-filter-bar" style="display:flex; gap:12px; margin-bottom:12px; flex-wrap:wrap; background:#f1f5f9; padding:10px; border-radius:6px;">
             <select id="filterAdminBrand" onchange="renderAdminLists()" style="flex:1; min-width:140px; padding:6px; border:1px solid #cbd5e1; border-radius:4px;">
               <option value="ALL">全部品牌</option>
@@ -107,6 +104,7 @@
       </details>
     </div>
 
+    <!-- 分頁 2：品牌與分類管理 -->
     <div id="tab-setting" class="admin-tab-content" style="display: none;">
       <h4 class="section-subhead">新增品牌、類別或運動項目</h4>
       <div class="form-grid">
@@ -125,13 +123,12 @@
       </div>
       <button class="btn-submit" onclick="submitSetting()">➕ 新增至系統</button>
       <details class="admin-accordion">
-        <summary class="accordion-header">
-          <span>🏷️ 現有自訂品牌、類別與運動項目 <small id="countSetting" class="badge-count">(0)</small></span>
-        </summary>
+        <summary class="accordion-header"><span>🏷️ 現有自訂品牌、類別與運動項目 <small id="countSetting" class="badge-count">(0)</small></span></summary>
         <div class="accordion-body"><div id="admSettingList" class="admin-list-box">載入中...</div></div>
       </details>
     </div>
 
+    <!-- 分頁 3：訊息與經銷據點 -->
     <div id="tab-other" class="admin-tab-content" style="display: none;">
       <h4 class="section-subhead">發布最新消息</h4>
       <div class="form-grid">
@@ -160,21 +157,42 @@
       </details>
     </div>
 
+    <!-- 分頁 4：首頁專區管理 (左右雙卡片：左側 Banner、右側新品上市管理) -->
     <div id="tab-banner" class="admin-tab-content" style="display: none;">
-      <h4 class="section-subhead">上傳首頁輪播圖</h4>
-      <div class="form-grid">
-        <div class="form-group"><label>標題</label><input type="text" id="bannerTitle"></div>
-        <div class="form-group">
-          <label>點擊後連動指定產品</label>
-          <select id="bannerProduct"><option value="">不指定</option></select>
+      <div class="admin-dual-cards" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start;">
+        
+        <!-- 卡片 1：首頁輪播 Banner 管理 -->
+        <div class="admin-card-box" style="background:#f8fafc; border:1px solid #cbd5e1; padding:18px; border-radius:10px;">
+          <h4 class="section-subhead" style="margin-bottom:12px;">🖼️ 1. 上傳首頁輪播圖</h4>
+          <div class="form-grid" style="grid-template-columns: 1fr;">
+            <div class="form-group"><label>標題</label><input type="text" id="bannerTitle"></div>
+            <div class="form-group">
+              <label>點擊後連動指定產品</label>
+              <select id="bannerProduct"><option value="">不指定</option></select>
+            </div>
+            <div class="form-group"><label>輪播照片 *</label><input type="file" id="bannerFile" accept="image/*"></div>
+          </div>
+          <button class="btn-submit" onclick="submitBannerWithUpload()" style="margin-top:12px;">上傳輪播圖</button>
+          
+          <h5 style="margin-top:18px; font-weight:700; color:#30465c; font-size:0.92rem;">已上架輪播圖：</h5>
+          <div id="admBannerList" class="admin-list-box" style="margin-top:8px;">載入中...</div>
         </div>
-        <div class="form-group form-full"><label>輪播照片 *</label><input type="file" id="bannerFile" accept="image/*"></div>
+
+        <!-- 卡片 2：🔥 新品上市快速勾選管理 -->
+        <div class="admin-card-box" style="background:#f8fafc; border:1px solid #cbd5e1; padding:18px; border-radius:10px;">
+          <h4 class="section-subhead" style="margin-bottom:6px;">🔥 2. 首頁新品上市快速勾選</h4>
+          <p style="font-size:0.82rem; color:#64748b; margin-bottom:12px;">勾選的商品將優先展示在首頁「新品上市」專區：</p>
+          
+          <div class="admin-filter-bar" style="display:flex; gap:8px; margin-bottom:10px;">
+            <select id="filterNewBrand" onchange="renderNewProductsAdmin()" style="flex:1; padding:6px; border:1px solid #cbd5e1; border-radius:4px; font-size:0.85rem;">
+              <option value="ALL">全部品牌</option>
+            </select>
+          </div>
+
+          <div id="admNewProductList" class="admin-list-box" style="max-height: 380px;">載入中...</div>
+        </div>
+
       </div>
-      <button class="btn-submit" onclick="submitBannerWithUpload()">上傳輪播圖</button>
-      <details class="admin-accordion">
-        <summary class="accordion-header"><span>🖼️ 已上架首頁輪播圖 <small id="countBanner" class="badge-count">(0)</small></span></summary>
-        <div class="accordion-body"><div id="admBannerList" class="admin-list-box">載入中...</div></div>
-      </details>
     </div>
   </div>
 
