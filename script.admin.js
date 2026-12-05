@@ -355,7 +355,9 @@ async function handleDrop(e) {
     fetchData(); // 發生錯誤時重載還原
   }
 }
-
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
 function renderAdminLists() {
   const banners = siteData.banners || [];
   const products = siteData.products || [];
@@ -367,7 +369,8 @@ function renderAdminLists() {
   document.getElementById("countSetting").textContent = `(${settings.length})`;
   document.getElementById("countNews").textContent = `(${news.length})`;
   document.getElementById("countDealer").textContent = `(${dealers.length})`;
-  document.getElementById("countBanner").textContent = `(${banners.length})`;
+  const cb = document.getElementById("countBanner");
+  if (cb) cb.textContent = `(${banners.length})`;
   
   const selectedBrand = document.getElementById("filterAdminBrand") ? document.getElementById("filterAdminBrand").value : "ALL";
   const selectedCat = document.getElementById("filterAdminCategory") ? document.getElementById("filterAdminCategory").value : "ALL";
