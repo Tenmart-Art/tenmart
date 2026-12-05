@@ -24,17 +24,17 @@ a { text-decoration: none; color: inherit; }
 .mt-16 { margin-top: 16px; }
 
 /* ================= 1. 頂部橫幅 (Header)：完美加入菱格紋底紋 ================= */
-/* ================= 頂部橫幅 (Header)：直接以 log.gif 作為背景紋理 ================= */
+/* ================= 頂部橫幅 (Header)：以新上傳的漸層菱格紋圖檔做滿版延伸 ================= */
 .hero-header {
   position: sticky;
   top: 0;
   width: 100%;
-  /* 直接使用你的 log.gif 作為 Header 背景，向右重複延伸 */
-  background: url('log.gif') repeat-x left center;
-  background-size: auto 100%; /* 高度貼齊 Header，寬度自動連續延伸 */
-  border-bottom: 3px solid var(--primary);
+  /* 讀取您上傳的新圖，設定置左對齊、不重複、滿版覆蓋高度 */
+  background: url('header.jpg') no-repeat left center;
+  background-size: cover; 
+  border-bottom: 3px solid #18181b;
   z-index: 100;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
 }
 
 .header-inner {
@@ -42,34 +42,37 @@ a { text-decoration: none; color: inherit; }
   max-width: 1320px;
   margin: 0 auto;
   padding: 10px 32px;
-  min-height: 84px;
+  min-height: 96px; /* 配合新圖高度，可依視覺微調 (例如 88px ~ 110px) */
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  /* 讓背景圖在內部區塊也能完整連接 */
-  background: transparent; 
+  position: relative;
 }
 
-/* 由於 Header 背景已經是 log.gif，這裡我們直接展示完整的品牌標題列或獨立圖示 */
-.logo-img {
-  height: 64px;
-  width: auto;
-  max-width: none;
-  object-fit: contain;
-  display: block;
+/* 左側點擊返回首頁的隱形連結區域（對應新圖中 Logo 的大小與位置） */
+.logo-area-link {
+  position: absolute;
+  left: 28px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 380px; /* 涵蓋新圖左側 Logo 與文字的寬度範圍 */
+  height: 70px;
+  cursor: pointer;
+  z-index: 5;
 }
 
 .top-right-tools {
   display: flex;
   align-items: center;
   gap: 10px;
+  margin-left: auto;
+  z-index: 10;
 }
 
 .tool-btn {
-  background: var(--primary);
+  background: rgba(24, 24, 27, 0.85);
   color: #fff;
-  border: none;
+  border: 1px solid rgba(255, 255, 255, 0.2);
   padding: 8px 16px;
   border-radius: 6px;
   font-size: 0.88rem;
@@ -78,13 +81,14 @@ a { text-decoration: none; color: inherit; }
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  backdrop-filter: blur(4px);
   transition: background 0.2s;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
 }
 
 .tool-btn:hover { background: var(--accent); }
 .tool-btn.icon-only { padding: 8px 10px; }
-.lang-btn { background: #3f3f46; }
+.lang-btn { background: rgba(63, 63, 70, 0.9); }
 .lang-btn:hover { background: var(--accent); }
 
 /* 展開式搜尋列 */
@@ -99,7 +103,7 @@ a { text-decoration: none; color: inherit; }
   display: flex;
   align-items: center;
   gap: 8px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
   z-index: 120;
   width: 360px;
 }
@@ -107,6 +111,7 @@ a { text-decoration: none; color: inherit; }
 .top-search-bar input { flex: 1; border: none; outline: none; font-size: 0.95rem; }
 .search-all-btn { background: #f4f4f5; color: var(--primary); border: none; padding: 5px 10px; border-radius: 4px; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
 .search-close-btn { background: none; border: none; font-size: 1rem; cursor: pointer; color: var(--muted); }
+
 /* ================= 2. 首頁 Banner 區塊 ================= */
 .content-section { display: none; }
 .content-section.active { display: block; }
