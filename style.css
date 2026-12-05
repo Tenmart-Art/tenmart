@@ -1,5 +1,5 @@
 :root {
-  --header-bg: #ffffff;
+  --header-bg: #f3f4f6;
   --primary: #27272a;
   --accent: #dc2626;
   --bg: #ffffff;
@@ -23,22 +23,27 @@ a { text-decoration: none; color: inherit; }
 .hidden { display: none !important; }
 .mt-16 { margin-top: 16px; }
 
-/* ================= Q1修正：純白頂部橫幅 + Logo 無縫融合 ================= */
+/* ================= 1. 頂部橫幅 (Header)：完美加入菱格紋底紋 ================= */
 .hero-header {
   position: sticky;
   top: 0;
   width: 100%;
-  background: #ffffff;
-  border-bottom: 2px solid var(--primary);
+  background-color: #f3f4f6;
+  /* 精緻日式菱格紋底紋，完美呼應 log.gif 的背景 */
+  background-image: 
+    linear-gradient(135deg, rgba(255,255,255,0.85) 0%, rgba(240,242,245,0.95) 100%),
+    repeating-linear-gradient(45deg, rgba(0,0,0,0.025) 0, rgba(0,0,0,0.025) 2px, transparent 0, transparent 8px),
+    repeating-linear-gradient(-45deg, rgba(0,0,0,0.025) 0, rgba(0,0,0,0.025) 2px, transparent 0, transparent 8px);
+  border-bottom: 3px solid var(--primary);
   z-index: 100;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
 }
 
 .header-inner {
   width: 100%;
   max-width: 1320px;
   margin: 0 auto;
-  padding: 10px 28px;
+  padding: 10px 32px;
   min-height: 80px;
   display: flex;
   align-items: center;
@@ -46,7 +51,7 @@ a { text-decoration: none; color: inherit; }
   gap: 16px;
 }
 
-/* 透過 multiply 濾鏡消除 log.gif 白底邊界，自然融入白底橫幅 */
+/* 讓 log.gif 完美融入菱格紋 Header */
 .logo-img {
   height: 60px;
   width: auto;
@@ -103,7 +108,7 @@ a { text-decoration: none; color: inherit; }
 .search-all-btn { background: #f4f4f5; color: var(--primary); border: none; padding: 5px 10px; border-radius: 4px; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
 .search-close-btn { background: none; border: none; font-size: 1rem; cursor: pointer; color: var(--muted); }
 
-/* ================= Q2修正：Banner 完整比例自適應（絕不裁切） ================= */
+/* ================= 2. 首頁 Banner 區塊 ================= */
 .content-section { display: none; }
 .content-section.active { display: block; }
 
@@ -124,7 +129,6 @@ a { text-decoration: none; color: inherit; }
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
 }
 
-/* 第一張或啟用中的幻燈片撐開自然高度，其餘疊加在上方 */
 .banner-slide {
   display: none;
   width: 100%;
@@ -132,9 +136,7 @@ a { text-decoration: none; color: inherit; }
   animation: fadeBanner 0.5s ease;
 }
 
-.banner-slide.active {
-  display: block;
-}
+.banner-slide.active { display: block; }
 
 @keyframes fadeBanner {
   from { opacity: 0.35; }
@@ -193,7 +195,8 @@ a { text-decoration: none; color: inherit; }
   border-radius: 6px;
 }
 
-/* ================= Q3修正：產品頁「日式清水模」建築混凝土質感底色 ================= */
+/* ================= 3. 產品頁與首頁背景：日式清水模建築混凝土質感 ================= */
+#sec-home,
 #sec-products {
   background-color: #d6d8da;
   background-image:
@@ -206,11 +209,15 @@ a { text-decoration: none; color: inherit; }
   border-bottom: 1px solid #c4c7ca;
 }
 
+#sec-home {
+  padding-top: 16px;
+}
+
 #sec-products .single-wrapper {
   margin: 0 auto;
 }
 
-/* 清水模上的主容器改為微透明毛玻璃白框，讓混凝土紋理若隱若現 */
+/* 清水模上的主容器改為微透明毛玻璃白框 */
 #sec-products .main-content {
   background: rgba(255, 255, 255, 0.88);
   backdrop-filter: blur(8px);
@@ -346,7 +353,7 @@ a { text-decoration: none; color: inherit; }
 .line-float-btn { position: fixed; right: 20px; bottom: 24px; background: #06c755; color: #fff; padding: 10px 16px; border-radius: 30px; display: flex; align-items: center; gap: 8px; font-weight: 700; z-index: 150; box-shadow: 0 4px 14px rgba(6, 199, 85, 0.4); }
 .line-badge { background: #fff; color: #06c755; font-size: 0.72rem; font-weight: 900; padding: 2px 6px; border-radius: 10px; }
 
-/* ================= 後台樣式保留（藍灰手風琴介面） ================= */
+/* ================= 後台樣式保留 ================= */
 .admin-wrapper { max-width: 1120px; margin: 28px auto; padding: 28px; background: #ffffff; color: #263445; border: 1px solid #cbd5e1; border-radius: 12px; box-shadow: 0 3px 14px rgba(35, 52, 69, 0.06); }
 .admin-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; gap: 14px; flex-wrap: wrap; }
 .admin-tabs { display: flex; gap: 8px; border-bottom: 1px solid #cbd5e1; padding-bottom: 12px; margin: 18px 0 22px; flex-wrap: wrap; }
@@ -376,7 +383,7 @@ a { text-decoration: none; color: inherit; }
   .banner-arrow { padding: 7px 10px; font-size: 0.95rem; }
   .banner-arrow.prev { left: 16px; }
   .banner-arrow.next { right: 16px; }
-  #sec-products { padding: 16px 0 32px; }
+  #sec-home, #sec-products { padding: 16px 0 32px; }
   .single-wrapper { padding: 0 12px; }
   .main-content { padding: 16px; }
   .product-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
