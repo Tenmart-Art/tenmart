@@ -28,6 +28,19 @@ function renderSelectOptions() {
   document.getElementById("admCategory").innerHTML = categories.map(c => `<option value="${c}">${c}</option>`).join("");
   document.getElementById("admSport").innerHTML = sports.map(s => `<option value="${s}">${s}</option>`).join("");
   document.getElementById("bannerProduct").innerHTML = `<option value="">不指定</option>` + siteData.products.map(p => `<option value="product:${p.id}">[${p.brand}] ${p.name}</option>`).join("");
+
+  const filterBrandEl = document.getElementById("filterAdminBrand");
+  const filterCatEl = document.getElementById("filterAdminCategory");
+  if (filterBrandEl) {
+    const curBrand = filterBrandEl.value;
+    filterBrandEl.innerHTML = `<option value="ALL">全部品牌</option>` + brands.map(b => `<option value="${b}">${b}</option>`).join("");
+    filterBrandEl.value = curBrand || "ALL";
+  }
+  if (filterCatEl) {
+    const curCat = filterCatEl.value;
+    filterCatEl.innerHTML = `<option value="ALL">全部類別</option>` + categories.map(c => `<option value="${c}">${c}</option>`).join("");
+    filterCatEl.value = curCat || "ALL";
+  }
 }
 
 async function postApi(payload) {
@@ -55,7 +68,6 @@ function editProductItem(id) {
   document.getElementById("admPrice").value = p.price || "";
   document.getElementById("admName").value = p.name || "";
   document.getElementById("admSpecs").value = p.specs || "";
-  document.getElementById("admStatus").checked = (!p.status || p.status === "active");
   
   document.getElementById("existingThumbImage").value = p.image || "";
   document.getElementById("existingDetailImage").value = p.description || "";
@@ -76,7 +88,6 @@ function resetProductForm() {
   document.getElementById("admSpecs").value = "";
   document.getElementById("admImageFile").value = "";
   document.getElementById("admDetailImageFile").value = "";
-  document.getElementById("admStatus").checked = true;
   document.getElementById("productEditBanner").classList.add("hidden");
   document.getElementById("btnSaveProduct").textContent = "💾 確認儲存並寫入 Google Sheets";
 }
@@ -89,7 +100,7 @@ async function submitProductWithUpload() {
   const price = document.getElementById("admPrice").value.trim();
   const name = document.getElementById("admName").value.trim();
   const specs = document.getElementById("admSpecs").value.trim();
-  const status = document.getElementById("admStatus").checked ? "active" : "hidden";
+  const status = "active"; // 預設直接上架顯示
 
   const thumbInput = document.getElementById("admImageFile");
   const detailInput = document.getElementById("admDetailImageFile");
@@ -115,13 +126,13 @@ async function submitProductWithUpload() {
       if (detailRes.success) detailUrl = detailRes.imageUrl;
     }
 
-    btn.textContent = "⏳ 正在儲存至 Google Sheets...";
+    btn.textContent = "⏳ 正在儲存至 Google Sheets (自動置頂)...";
     await postApi({ 
       action: "saveProduct", 
       data: { id, brand, category, sport, name, price, image: thumbUrl, specs, description: detailUrl, status } 
     });
 
-    alert(id ? "✅ 產品資料更新成功！" : "✅ 新產品上架成功！");
+    alert(id ? "✅ 產品資料更新成功！" : "✅ 新產品上架成功（已自動置頂）！");
     resetProductForm();
     fetchData();
   } catch (err) { 
@@ -137,8 +148,7 @@ async function quickSaveProduct(id) {
   if (!p) return;
 
   const isVisible = document.getElementById(`status_${id}`).checked;
-  const isBannerChecked = document.getElementById(`banner_chk_${id}`).checked;
-  const bannerRecordId = document.getElementById(`banner_rec_id_${id}`).value;
+  const isNewChecked = document.getElementById(`new_chk_${id}`).checked;
   const newStatus = isVisible ? "active" : "hidden";
 
   const btn = document.getElementById(`btn_save_${id}`);
@@ -158,15 +168,10 @@ async function quickSaveProduct(id) {
         image: p.image, 
         specs: p.specs, 
         description: p.description, 
-        status: newStatus 
+        status: newStatus,
+        isNew: isNewChecked ? "true" : "false"
       } 
     });
-
-    if (isBannerChecked && !bannerRecordId) {
-      await postApi({ action: "saveBanner", data: { image: p.image || "", title: p.name || "", link: "product:" + p.id } });
-    } else if (!isBannerChecked && bannerRecordId) {
-      await postApi({ action: "deleteById", sheet: "Banners", id: bannerRecordId });
-    }
 
     alert("✅ 變更儲存成功！");
     fetchData();
@@ -235,6 +240,42 @@ async function deleteItem(sheet, id) {
   fetchData();
 }
 
+// 拖拉排序事件
+let draggedItemIndex = null;
+
+function handleDragStart(e) {
+  draggedItemIndex = Number(e.currentTarget.dataset.index);
+  e.dataTransfer.effectAllowed = "move";
+}
+
+function handleDragOver(e) {
+  e.preventDefault();
+  e.dataTransfer.dropEffect = "move";
+}
+
+async function handleDrop(e) {
+  e.preventDefault();
+  const targetItem = e.currentTarget.closest(".admin-list-item");
+  if (!targetItem) return;
+  const targetIndex = Number(targetItem.dataset.index);
+
+  if (draggedItemIndex === null || draggedItemIndex === targetIndex) return;
+
+  const movedItem = siteData.products.splice(draggedItemIndex, 1)[0];
+  siteData.products.splice(targetIndex, 0, movedItem);
+
+  renderAdminLists();
+
+  try {
+    for (let p of siteData.products) {
+      await postApi({ action: "saveProduct", data: p });
+    }
+    console.log("✅ 排序已自動儲存");
+  } catch (err) {
+    console.error("排序儲存失敗", err);
+  }
+}
+
 function renderAdminLists() {
   const banners = siteData.banners || [];
   const products = siteData.products || [];
@@ -248,14 +289,20 @@ function renderAdminLists() {
   document.getElementById("countDealer").textContent = `(${dealers.length})`;
   document.getElementById("countBanner").textContent = `(${banners.length})`;
   
-  document.getElementById("admProductList").innerHTML = products.map(p => {
-    const lb = banners.find(b => String(b.link) === "product:" + p.id);
+  const selectedBrand = document.getElementById("filterAdminBrand") ? document.getElementById("filterAdminBrand").value : "ALL";
+  const selectedCat = document.getElementById("filterAdminCategory") ? document.getElementById("filterAdminCategory").value : "ALL";
+
+  document.getElementById("admProductList").innerHTML = products.map((p, idx) => {
+    if (selectedBrand !== "ALL" && p.brand !== selectedBrand) return "";
+    if (selectedCat !== "ALL" && p.category !== selectedCat) return "";
+
     const isVisible = (!p.status || p.status === "active");
-    const hasBanner = !!lb;
+    const isNew = (String(p.isNew) === "true");
 
     return `
-      <div class="admin-list-item" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-bottom: 1px solid #e4e4e7; gap: 12px; flex-wrap: wrap; ${!isVisible ? 'background:#fef2f2;' : ''}">
-        <span class="adm-prod-info" style="flex: 1; min-width: 240px;">
+      <div class="admin-list-item" draggable="true" data-index="${idx}" ondragstart="handleDragStart(event)" ondragover="handleDragOver(event)" ondrop="handleDrop(event)" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-bottom: 1px solid #e4e4e7; gap: 12px; flex-wrap: wrap; cursor: grab; ${!isVisible ? 'background:#fef2f2;' : ''}">
+        <span class="adm-prod-info" style="flex: 1; min-width: 240px; display: flex; align-items: center; gap: 8px;">
+          <span style="color:#94a3b8; cursor:grab; font-weight:bold;" title="按住可上下拖曳排序">⋮⋮</span>
           <strong>[${p.brand || ''}/${p.category || ''} - ${p.sport || '不分'}]</strong> ${p.name} ${p.price ? '('+p.price+')' : ''}
         </span>
 
@@ -264,10 +311,10 @@ function renderAdminLists() {
             <input type="checkbox" id="status_${p.id}" ${isVisible ? 'checked' : ''} style="width: 16px; height: 16px;"> 前台顯示
           </label>
 
+          <!-- Q2: 原 Banner 勾選改為「新品上市」勾選 -->
           <label style="font-size: 0.85rem; display: flex; align-items: center; gap: 4px; cursor: pointer; background: #fef3c7; padding: 2px 8px; border-radius: 4px;">
-            <input type="checkbox" id="banner_chk_${p.id}" ${hasBanner ? 'checked' : ''} style="width: 16px; height: 16px;"> Banner
+            <input type="checkbox" id="new_chk_${p.id}" ${isNew ? 'checked' : ''} style="width: 16px; height: 16px;"> 🔥 新品上市
           </label>
-          <input type="hidden" id="banner_rec_id_${p.id}" value="${hasBanner ? lb.id : ''}">
 
           <button id="btn_save_${p.id}" onclick="quickSaveProduct('${p.id}')" style="background: #f4f4f5; color: #27272a; border: 1px solid #d4d4d8; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 0.85rem; font-weight: 600;">儲存變更</button>
 
@@ -277,7 +324,7 @@ function renderAdminLists() {
           </div>
         </div>
       </div>`;
-  }).join("") || "<p class='empty-pad' style='padding:16px; color:#71717a;'>尚無產品資料</p>";
+  }).join("") || "<p class='empty-pad' style='padding:16px; color:#71717a;'>尚無符合條件的產品資料</p>";
 
   document.getElementById("admSettingList").innerHTML = settings.map(s => `<div class="admin-list-item"><span>[${s.type}] ${s.name}</span><button class="btn-del" onclick="deleteSetting('${s.type}', '${s.name}')">刪除</button></div>`).join("") || "<p class='empty-pad'>尚無自訂設定</p>";
   document.getElementById("admNewsList").innerHTML = news.map(n => `<div class="admin-list-item"><span>${n.title}</span><button class="btn-del" onclick="deleteItem('News', '${n.id}')">刪除</button></div>`).join("") || "<p class='empty-pad'>尚無消息</p>";
