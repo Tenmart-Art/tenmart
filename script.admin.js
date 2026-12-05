@@ -369,7 +369,7 @@ function renderAdminLists() {
   document.getElementById("countSetting").textContent = `(${settings.length})`;
   document.getElementById("countNews").textContent = `(${news.length})`;
   document.getElementById("countDealer").textContent = `(${dealers.length})`;
-  document.getElementById("countBanner").textContent = `(${banners.length})`;
+ 
   
   const selectedBrand = document.getElementById("filterAdminBrand") ? document.getElementById("filterAdminBrand").value : "ALL";
   const selectedCat = document.getElementById("filterAdminCategory") ? document.getElementById("filterAdminCategory").value : "ALL";
