@@ -69,36 +69,40 @@
         <div class="form-group">
           <label>6. 產品列表小圖 (選填)</label>
           <input type="file" id="admImageFile" accept="image/*">
+          <small class="form-tip">📐 建議尺寸：800 × 800 px（1:1 正方形、150KB 以內）</small>
         </div>
 
         <div class="form-group">
           <label>7. 產品詳細介紹大圖 (選填)</label>
           <input type="file" id="admDetailImageFile" accept="image/*">
+          <small class="form-tip">📐 建議寬度：1200 px × 高度不限（600KB 以內）</small>
         </div>
 
         <div class="form-group form-full">
           <label>8. 詳細產品規格說明 (Specs)</label>
           <textarea id="admSpecs" rows="3" placeholder="例如：重量 300g / 拍面 98 sq.in..."></textarea>
         </div>
-
-        <div class="form-group form-full">
-          <label>9. 上架狀態 (Status)</label>
-          <label class="checkbox-inline">
-            <input type="checkbox" id="admStatus" checked>
-            <span>在前台顯示此商品</span>
-          </label>
-        </div>
       </div>
       
-      <button class="btn-submit" id="btnSaveProduct" onclick="submitProductWithUpload()">💾 確認儲存並寫入 Google Sheets</button>
+      <button class="btn-submit" id="btnSaveProduct" onclick="submitProductWithUpload()">💾 確認儲存並寫入 Google Sheets (自動置頂)</button>
 
+      <!-- 手風琴折疊：已上架商品清單 -->
       <details class="admin-accordion">
         <summary class="accordion-header">
           <span>📋 已上架商品清單 <small id="countProduct" class="badge-count">(0)</small></span>
-          <span class="accordion-hint">點擊展開管理 / 狀態切換</span>
+          <span class="accordion-hint">可上下拖曳排序 / 點擊展開管理</span>
         </summary>
         <div class="accordion-body">
-          <div id="admProductList" class="admin-list-box">載入中...</div>
+          <!-- Q2: 品牌與類別篩選列 -->
+          <div class="admin-filter-bar" style="display:flex; gap:12px; margin-bottom:12px; flex-wrap:wrap; background:#f1f5f9; padding:10px; border-radius:6px;">
+            <select id="filterAdminBrand" onchange="renderAdminLists()" style="flex:1; min-width:140px; padding:6px; border:1px solid #cbd5e1; border-radius:4px;">
+              <option value="ALL">全部品牌</option>
+            </select>
+            <select id="filterAdminCategory" onchange="renderAdminLists()" style="flex:1; min-width:140px; padding:6px; border:1px solid #cbd5e1; border-radius:4px;">
+              <option value="ALL">全部類別</option>
+            </select>
+          </div>
+          <div id="admProductList" class="admin-list-box" ondragover="event.preventDefault()">載入中...</div>
         </div>
       </details>
     </div>
@@ -120,15 +124,11 @@
         </div>
       </div>
       <button class="btn-submit" onclick="submitSetting()">➕ 新增至系統</button>
-
       <details class="admin-accordion">
         <summary class="accordion-header">
           <span>🏷️ 現有自訂品牌、類別與運動項目 <small id="countSetting" class="badge-count">(0)</small></span>
-          <span class="accordion-hint">點擊展開檢視或刪除</span>
         </summary>
-        <div class="accordion-body">
-          <div id="admSettingList" class="admin-list-box">載入中...</div>
-        </div>
+        <div class="accordion-body"><div id="admSettingList" class="admin-list-box">載入中...</div></div>
       </details>
     </div>
 
@@ -141,19 +141,11 @@
         <div class="form-group form-full"><label>內容</label><textarea id="newsContent" rows="3"></textarea></div>
       </div>
       <button class="btn-submit" onclick="submitNewsWithImage()">發布消息</button>
-
       <details class="admin-accordion">
-        <summary class="accordion-header">
-          <span>📢 已發布最新消息 <small id="countNews" class="badge-count">(0)</small></span>
-          <span class="accordion-hint">點擊展開管理</span>
-        </summary>
-        <div class="accordion-body">
-          <div id="admNewsList" class="admin-list-box">載入中...</div>
-        </div>
+        <summary class="accordion-header"><span>📢 已發布最新消息 <small id="countNews" class="badge-count">(0)</small></span></summary>
+        <div class="accordion-body"><div id="admNewsList" class="admin-list-box">載入中...</div></div>
       </details>
-
       <hr class="admin-divider">
-
       <h4 class="section-subhead">新增經銷據點</h4>
       <div class="form-grid">
         <div class="form-group"><label>地區</label><input type="text" id="dealerRegion" placeholder="北部"></div>
@@ -162,20 +154,14 @@
         <div class="form-group"><label>地址</label><input type="text" id="dealerAddr"></div>
       </div>
       <button class="btn-submit" onclick="submitDealer()">新增經銷商</button>
-
       <details class="admin-accordion">
-        <summary class="accordion-header">
-          <span>📍 已新增經銷商名單 <small id="countDealer" class="badge-count">(0)</small></span>
-          <span class="accordion-hint">點擊展開管理</span>
-        </summary>
-        <div class="accordion-body">
-          <div id="admDealerList" class="admin-list-box">載入中...</div>
-        </div>
+        <summary class="accordion-header"><span>📍 已新增經銷商名單 <small id="countDealer" class="badge-count">(0)</small></span></summary>
+        <div class="accordion-body"><div id="admDealerList" class="admin-list-box">載入中...</div></div>
       </details>
     </div>
 
     <div id="tab-banner" class="admin-tab-content" style="display: none;">
-      <h4 class="section-subhead">上傳首頁輪播圖 (建議比例 21:9)</h4>
+      <h4 class="section-subhead">上傳首頁輪播圖</h4>
       <div class="form-grid">
         <div class="form-group"><label>標題</label><input type="text" id="bannerTitle"></div>
         <div class="form-group">
@@ -185,15 +171,9 @@
         <div class="form-group form-full"><label>輪播照片 *</label><input type="file" id="bannerFile" accept="image/*"></div>
       </div>
       <button class="btn-submit" onclick="submitBannerWithUpload()">上傳輪播圖</button>
-
       <details class="admin-accordion">
-        <summary class="accordion-header">
-          <span>🖼️ 已上架首頁輪播圖 <small id="countBanner" class="badge-count">(0)</small></span>
-          <span class="accordion-hint">點擊展開檢視或刪除</span>
-        </summary>
-        <div class="accordion-body">
-          <div id="admBannerList" class="admin-list-box">載入中...</div>
-        </div>
+        <summary class="accordion-header"><span>🖼️ 已上架首頁輪播圖 <small id="countBanner" class="badge-count">(0)</small></span></summary>
+        <div class="accordion-body"><div id="admBannerList" class="admin-list-box">載入中...</div></div>
       </details>
     </div>
   </div>
