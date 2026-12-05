@@ -24,12 +24,14 @@ a { text-decoration: none; color: inherit; }
 .mt-16 { margin-top: 16px; }
 
 /* ================= 1. 頂部橫幅 (Header)：完美不變形、清晰呈現 ================= */
+/* ================= 頂部橫幅 (Header)：完美比例 + 右側無縫延伸補足 ================= */
 .hero-header {
   position: sticky;
   top: 0;
   width: 100%;
-  /* 關鍵修改：高度固定，背景圖保持原始比例置左對齊，右側自動以漸層色填滿延伸，絕對不壓扁！ */
-  background: #23122b url('header.jpg') no-repeat left center;
+  /* 1. 設定底色為圖片最右側的淺金色/米色（#f3dcaf），確保超寬螢幕向右延伸時色彩完全融合 */
+  /* 2. background-size 設定高度貼齊 76px，寬度依比例，靠左對齊 */
+  background: #f3dcaf url('header.jpg') no-repeat left center;
   background-size: auto 76px; 
   border-bottom: 2px solid #18181b;
   z-index: 100;
@@ -41,14 +43,14 @@ a { text-decoration: none; color: inherit; }
   max-width: 1320px;
   margin: 0 auto;
   padding: 4px 28px;
-  min-height: 76px; /* 完美符合圖片原始精緻比例的高度 */
+  min-height: 76px; /* 完美符合 Logo 原始比例的高度 */
   display: flex;
   align-items: center;
   justify-content: space-between;
   position: relative;
 }
 
-/* 左側點擊返回首頁的隱形連結區域，精準覆蓋在 Logo 上方 */
+/* 左側點擊返回首頁的隱形連結區域，精準對應左側 Logo 位置 */
 .logo-area-link {
   position: absolute;
   left: 24px;
