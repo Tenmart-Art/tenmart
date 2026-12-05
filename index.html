@@ -12,33 +12,12 @@
 </head>
 <body>
 
-  <!-- Q1 & Q2: 頂部橫幅背景融入 log.gif 且拿掉經銷據點按鈕 
+  <!-- 完美無縫延伸 Header 結構 -->
   <header class="hero-header">
     <div class="header-inner">
-      <a href="#" class="logo-left" onclick="showSection('home'); return false;">
-        <img src="log.gif" alt="TENMART 天麥企業" class="logo-img">
+      <a href="#" class="header-logo-wrap" onclick="showSection('home'); return false;" title="返回首頁">
+        <img src="header.jpg" alt="TENMART 天麥企業" class="header-bg-logo">
       </a>
-      <div class="top-right-tools">
-        <button class="tool-btn lang-btn" id="langBtn" onclick="toggleLang()">EN</button>
-        <button class="tool-btn icon-only" onclick="toggleSearchBox()" aria-label="搜尋產品" title="搜尋產品">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2">
-            <circle cx="11" cy="11" r="7"></circle>
-            <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
-          </svg>
-        </button>
-      </div>
-    </div>
-
-    <div id="topSearchBar" class="top-search-bar hidden">
-      <input type="text" id="searchInput" placeholder="輸入品名、品牌或類別查詢..." oninput="onSearchInput()">
-      <button class="search-all-btn" onclick="goToAllProducts()" id="searchAllText">全部商品</button>
-      <button class="search-close-btn" onclick="toggleSearchBox()" aria-label="關閉搜尋">✕</button>
-    </div>
-  </header>-->
-<header class="hero-header">
-    <div class="header-inner">
-      <!-- 左側點擊 Logo 可回到首頁，此處用純文字或隱形區塊保留點擊範圍 -->
-      <a href="#" class="logo-area-link" onclick="showSection('home'); return false;" title="返回首頁"></a>
       
       <div class="top-right-tools">
         <button class="tool-btn lang-btn" id="langBtn" onclick="toggleLang()">EN</button>
@@ -57,6 +36,8 @@
       <button class="search-close-btn" onclick="toggleSearchBox()" aria-label="關閉搜尋">✕</button>
     </div>
   </header>
+
+  <!-- 首頁：Banner 輪播 + 快捷分類 + 新品上市 -->
   <section id="sec-home" class="content-section active">
     <div id="bannerWrapper" class="banner-wrapper">
       <div class="banner-slider" id="bannerSlider">
@@ -66,9 +47,28 @@
       <button class="banner-arrow next" onclick="changeSlide(1)" aria-label="下一張">&#10095;</button>
       <div class="banner-dots" id="bannerDots"></div>
     </div>
+
+    <div class="single-wrapper home-showcase">
+      <div class="home-quick-nav" id="homeQuickNav">
+        <button class="quick-pill active" onclick="goToAllProducts()">全部商品</button>
+        <button class="quick-pill" onclick="selectSport('網球')">網球系列</button>
+        <button class="quick-pill" onclick="selectSport('壁球')">壁球系列</button>
+        <button class="quick-pill" onclick="showSection('dealers')">經銷據點</button>
+      </div>
+
+      <div class="main-content">
+        <div class="breadcrumb home-sec-header" style="border-left: 4px solid var(--accent); padding-left: 10px;">
+          <span id="homeFeaturedTitle">🔥 新品上市 NEW ARRIVALS</span>
+          <a href="#products" onclick="goToAllProducts(); return false;" class="view-all-link" id="homeViewAllLink">查看全部 →</a>
+        </div>
+        <div id="homeFeaturedGrid" class="product-grid">
+          <div class="loader">載入新品上市中...</div>
+        </div>
+      </div>
+    </div>
   </section>
 
-  <!-- Q3: 產品選擇與篩選列升級 -->
+  <!-- 產品列表與上方橫向下拉選單 -->
   <section id="sec-products" class="content-section">
     <div class="single-wrapper">
       <main class="main-content">
@@ -137,7 +137,7 @@
           <a href="#products" onclick="goToAllProducts(); return false;" id="navProductsBtn">產品介紹</a>
           <a href="#news" onclick="showSection('news'); return false;" id="navBlogBtn">品牌專欄 Blog</a>
           <a href="mailto:tenmart.ray@gmail.com" id="navContactBtn">聯絡我們 Contact Us</a>
-          <a href="#dealers" onclick="showSection('dealers'); return false;" id="navStoreBtn">經銷據點</a>
+          <a href="#dealers" onclick="showSection('dealers'); return false;" id="navStoreBtn">門市資訊</a>
         </nav>
       </div>
       <div class="footer-h-row bottom-row">
