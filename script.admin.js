@@ -132,10 +132,10 @@ async function submitProductWithUpload() {
   const price = document.getElementById("admPrice").value.trim();
   const name = document.getElementById("admName").value.trim();
   const specs = document.getElementById("admSpecs").value.trim();
-  const status = "active";
 
-  // 保持原本的 isNew 狀態，避免編輯時被重設為 false
+  // 保持原有商品的 status 與 isNew 狀態，避免編輯時被重設
   const existingProd = siteData.products.find(x => String(x.id) === String(id)) || {};
+  const status = existingProd.status || "active";
   const isNew = existingProd.isNew || "false";
 
   const thumbInput = document.getElementById("admImageFile");
@@ -187,6 +187,7 @@ async function quickSaveProduct(id) {
   const newStatus = isVisible ? "active" : "hidden";
 
   const btn = document.getElementById(`btn_save_${id}`);
+  const originalText = btn.textContent;
   btn.textContent = "儲存中...";
   btn.disabled = true;
 
@@ -199,11 +200,12 @@ async function quickSaveProduct(id) {
         description: p.description, status: newStatus, isNew: p.isNew || "false"
       } 
     });
-    alert("✅ 變更儲存成功！");
+    btn.textContent = "已儲存 ✓";
+    setTimeout(() => { btn.textContent = originalText; btn.disabled = false; }, 1200);
     fetchData();
   } catch (err) {
     alert("❌ 儲存失敗：" + err.message);
-    btn.textContent = "儲存變更";
+    btn.textContent = originalText;
     btn.disabled = false;
   }
 }
@@ -214,6 +216,7 @@ async function quickToggleNewProduct(id) {
 
   const isNewChecked = document.getElementById(`tab_new_chk_${id}`).checked;
   const btn = document.getElementById(`btn_new_save_${id}`);
+  const originalText = btn.textContent;
   btn.textContent = "儲存中...";
   btn.disabled = true;
 
@@ -226,11 +229,12 @@ async function quickToggleNewProduct(id) {
         description: p.description, status: p.status || "active", isNew: isNewChecked ? "true" : "false"
       } 
     });
-    alert("✅ 新品上市狀態更新成功！");
+    btn.textContent = "已儲存 ✓";
+    setTimeout(() => { btn.textContent = originalText; btn.disabled = false; }, 1200);
     fetchData();
   } catch (err) {
     alert("❌ 儲存失敗：" + err.message);
-    btn.textContent = "儲存";
+    btn.textContent = originalText;
     btn.disabled = false;
   }
 }
@@ -320,7 +324,6 @@ async function deleteItem(sheet, id) {
   }
 }
 
-// 拖拉排序事件（改為單次發送 reorderProducts 批次重排序，大幅提升效能並真正儲存順序）
 let draggedItemIndex = null;
 
 function handleDragStart(e) {
@@ -349,15 +352,12 @@ async function handleDrop(e) {
   try {
     const productIds = siteData.products.map(p => p.id);
     await postApi({ action: "reorderProducts", productIds });
-    console.log("✅ 排序已批次寫入 Google Sheets");
   } catch (err) {
     alert("❌ 排序儲存失敗：" + err.message);
-    fetchData(); // 發生錯誤時重載還原
+    fetchData();
   }
 }
-function esc(s) {
-  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-}
+
 function renderAdminLists() {
   const banners = siteData.banners || [];
   const products = siteData.products || [];
@@ -369,8 +369,7 @@ function renderAdminLists() {
   document.getElementById("countSetting").textContent = `(${settings.length})`;
   document.getElementById("countNews").textContent = `(${news.length})`;
   document.getElementById("countDealer").textContent = `(${dealers.length})`;
-  const cb = document.getElementById("countBanner");
-  if (cb) cb.textContent = `(${banners.length})`;
+  document.getElementById("countBanner").textContent = `(${banners.length})`;
   
   const selectedBrand = document.getElementById("filterAdminBrand") ? document.getElementById("filterAdminBrand").value : "ALL";
   const selectedCat = document.getElementById("filterAdminCategory") ? document.getElementById("filterAdminCategory").value : "ALL";
@@ -403,7 +402,7 @@ function renderAdminLists() {
       </div>`;
   }).join("") || "<p class='empty-pad' style='padding:16px; color:#71717a;'>尚無符合條件的產品資料</p>";
 
-  document.getElementById("admSettingList").innerHTML = settings.map(s => `<div class="admin-list-item"><span>[${s.type}] ${s.name}</span><button class="btn-del" onclick="deleteSetting('${s.type}', '${s.name.replace(/'/g, "\\'")}')">刪除</button></div>`).join("") || "<p class='empty-pad'>尚無自訂設定</p>";
+  document.getElementById("admSettingList").innerHTML = settings.map(s => `<div class="admin-list-item"><span>[${s.type}] ${s.name}</span><button class="btn-del" onclick="deleteSetting('${s.type}', '${String(s.name).replace(/'/g, "\\'")}')">刪除</button></div>`).join("") || "<p class='empty-pad'>尚無自訂設定</p>";
   document.getElementById("admNewsList").innerHTML = news.map(n => `<div class="admin-list-item"><span>${n.title}</span><button class="btn-del" onclick="deleteItem('News', '${n.id}')">刪除</button></div>`).join("") || "<p class='empty-pad'>尚無消息</p>";
   document.getElementById("admDealerList").innerHTML = dealers.map(d => `<div class="admin-list-item"><span>[${d.region}] ${d.name}</span><button class="btn-del" onclick="deleteItem('Dealers', '${d.id}')">刪除</button></div>`).join("") || "<p class='empty-pad'>尚無經銷商</p>";
   document.getElementById("admBannerList").innerHTML = banners.map(b => `<div class="admin-list-item"><span><img src="${b.image}" width="60" style="vertical-align:middle;margin-right:10px;">${b.title || '輪播圖'}</span><button class="btn-del" onclick="deleteItem('Banners', '${b.id}')">刪除</button></div>`).join("") || "<p class='empty-pad'>尚無輪播圖</p>";
