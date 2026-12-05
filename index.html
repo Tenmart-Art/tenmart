@@ -13,10 +13,11 @@
 <body>
 
   <!-- 完美無縫延伸 Header 結構 -->
-  <header class="hero-header">
+<header class="hero-header">
     <div class="header-inner">
+      <!-- 加上白色圓角底板的 Logo 區塊 -->
       <a href="#" class="header-logo-wrap" onclick="showSection('home'); return false;" title="返回首頁">
-        <img src="header.jpg" alt="TENMART 天麥企業" class="header-bg-logo">
+        <img src="log.gif" alt="TENMART 天麥企業" class="logo-img">
       </a>
       
       <div class="top-right-tools">
@@ -31,7 +32,7 @@
     </div>
 
     <div id="topSearchBar" class="top-search-bar hidden">
-      <input type="text" id="searchInput" placeholder="輸入品名、品牌或類別查詢..." oninput="onSearchInput()">
+      <input type="text" id="searchInput" placeholder="輸入品名, 品牌或類別查詢..." oninput="onSearchInput()">
       <button class="search-all-btn" onclick="goToAllProducts()" id="searchAllText">全部商品</button>
       <button class="search-close-btn" onclick="toggleSearchBox()" aria-label="關閉搜尋">✕</button>
     </div>
