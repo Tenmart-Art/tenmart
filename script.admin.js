@@ -78,7 +78,7 @@ function resetProductForm() {
   document.getElementById("admDetailImageFile").value = "";
   document.getElementById("admStatus").checked = true;
   document.getElementById("productEditBanner").classList.add("hidden");
-  document.getElementById("btnSaveProduct").textContent = "上傳圖片並儲存產品";
+  document.getElementById("btnSaveProduct").textContent = "💾 確認儲存並寫入 Google Sheets";
 }
 
 async function submitProductWithUpload() {
@@ -128,20 +128,54 @@ async function submitProductWithUpload() {
     alert("❌ 發生錯誤：" + err.message); 
   } finally { 
     btn.disabled = false; 
-    btn.textContent = "上傳圖片並儲存產品"; 
+    btn.textContent = "💾 確認儲存並寫入 Google Sheets"; 
   }
 }
 
-async function toggleProductBanner(productId, existingBannerId) {
-  if (existingBannerId) {
-    await postApi({ action: "deleteById", sheet: "Banners", id: existingBannerId });
-    fetchData();
-    return;
-  }
-  const p = siteData.products.find(item => String(item.id) === String(productId));
+// 行內快速更新單一商品的「前台顯示」與「Banner」狀態
+async function quickSaveProduct(id) {
+  const p = siteData.products.find(item => String(item.id) === String(id));
   if (!p) return;
-  await postApi({ action: "saveBanner", data: { image: p.image || "", title: p.name || "", link: "product:" + p.id } });
-  fetchData();
+
+  const isVisible = document.getElementById(`status_${id}`).checked;
+  const isBannerChecked = document.getElementById(`banner_chk_${id}`).checked;
+  const bannerRecordId = document.getElementById(`banner_rec_id_${id}`).value;
+  const newStatus = isVisible ? "active" : "hidden";
+
+  const btn = document.getElementById(`btn_save_${id}`);
+  btn.textContent = "儲存中...";
+  btn.disabled = true;
+
+  try {
+    await postApi({ 
+      action: "saveProduct", 
+      data: { 
+        id: p.id, 
+        brand: p.brand, 
+        category: p.category, 
+        sport: p.sport, 
+        name: p.name, 
+        price: p.price, 
+        image: p.image, 
+        specs: p.specs, 
+        description: p.description, 
+        status: newStatus 
+      } 
+    });
+
+    if (isBannerChecked && !bannerRecordId) {
+      await postApi({ action: "saveBanner", data: { image: p.image || "", title: p.name || "", link: "product:" + p.id } });
+    } else if (!isBannerChecked && bannerRecordId) {
+      await postApi({ action: "deleteById", sheet: "Banners", id: bannerRecordId });
+    }
+
+    alert("✅ 變更儲存成功！");
+    fetchData();
+  } catch (err) {
+    alert("❌ 儲存失敗：" + err.message);
+    btn.textContent = "儲存變更";
+    btn.disabled = false;
+  }
 }
 
 async function submitSetting() {
@@ -157,6 +191,27 @@ async function submitSetting() {
 async function deleteSetting(type, name) {
   if (!confirm(`確定刪除 ${type}: ${name}？`)) return;
   await postApi({ action: "deleteSetting", type, name });
+  fetchData();
+}
+
+async function submitNewsWithImage() {
+  const date = document.getElementById("newsDate").value;
+  const title = document.getElementById("newsTitle").value.trim();
+  const content = document.getElementById("newsContent").value.trim();
+  const fileInput = document.getElementById("newsImageFile");
+  if (!date || !title) return alert("請填寫日期與標題！");
+
+  let imageUrl = "";
+  if (fileInput.files.length > 0) {
+    const uploadRes = await postApi({ action: "uploadNewsImage", data: { base64Data: await fileToBase64(fileInput.files[0]), fileName: fileInput.files[0].name, mimeType: fileInput.files[0].type } });
+    if (uploadRes.success) imageUrl = uploadRes.imageUrl;
+  }
+
+  await postApi({ action: "saveNews", data: { date, title, content, image: imageUrl } });
+  document.getElementById("newsTitle").value = "";
+  document.getElementById("newsContent").value = "";
+  document.getElementById("newsImageFile").value = "";
+  alert("最新消息發布成功！");
   fetchData();
 }
 
@@ -186,22 +241,34 @@ function renderAdminLists() {
   
   document.getElementById("admProductList").innerHTML = siteData.products.map(p => {
     const lb = banners.find(b => String(b.link) === "product:" + p.id);
-    const isHidden = (p.status === "hidden");
+    const isVisible = (!p.status || p.status === "active");
+    const hasBanner = !!lb;
+
     return `
-      <div class="admin-list-item" style="${isHidden ? 'opacity:0.6;background:#fef2f2;' : ''}">
-        <span class="adm-prod-info">
-          <span>
-            <strong>[${p.brand}/${p.category} - ${p.sport || '不分'}]</strong> ${p.name} ${p.price ? '('+p.price+')' : ''}
-            ${isHidden ? '<span style="color:#dc2626;font-size:0.75rem;margin-left:6px;">[已隱藏]</span>' : ''}
-          </span>
+      <div class="admin-list-item" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid #e5e7eb; gap: 12px; flex-wrap: wrap; ${!isVisible ? 'background:#fef2f2;' : ''}">
+        <span class="adm-prod-info" style="flex: 1; min-width: 240px;">
+          <strong>[${p.brand || ''}/${p.category || ''} - ${p.sport || '不分'}]</strong> ${p.name} ${p.price ? '('+p.price+')' : ''}
         </span>
-        <div class="list-item-actions">
-          <button class="btn-banner ${lb ? 'active' : ''}" onclick="toggleProductBanner('${p.id}', '${lb ? lb.id : ''}')">${lb ? '★ 已在輪播' : '☆ 加入 Banner'}</button>
-          <button class="btn-edit" onclick="editProductItem('${p.id}')">編輯</button>
-          <button class="btn-del" onclick="deleteItem('Products', '${p.id}')">刪除</button>
+
+        <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
+          <label style="font-size: 0.85rem; display: flex; align-items: center; gap: 4px; cursor: pointer;">
+            <input type="checkbox" id="status_${p.id}" ${isVisible ? 'checked' : ''} style="width: 16px; height: 16px;"> 前台顯示
+          </label>
+
+          <label style="font-size: 0.85rem; display: flex; align-items: center; gap: 4px; cursor: pointer; background: #fef3c7; padding: 2px 8px; border-radius: 4px;">
+            <input type="checkbox" id="banner_chk_${p.id}" ${hasBanner ? 'checked' : ''} style="width: 16px; height: 16px;"> Banner
+          </label>
+          <input type="hidden" id="banner_rec_id_${p.id}" value="${hasBanner ? lb.id : ''}">
+
+          <button id="btn_save_${p.id}" onclick="quickSaveProduct('${p.id}')" style="background: #f4f4f5; color: #27272a; border: 1px solid #d4d4d8; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 0.85rem; font-weight: 600;">儲存變更</button>
+
+          <div class="list-item-actions" style="display: flex; gap: 6px;">
+            <button class="btn-edit" onclick="editProductItem('${p.id}')" style="background: #f4f4f5; color: #27272a; border: 1px solid #d4d4d8; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 0.85rem;">編輯</button>
+            <button class="btn-del" onclick="deleteItem('Products', '${p.id}')" style="padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 0.85rem;">刪除</button>
+          </div>
         </div>
       </div>`;
-  }).join("") || "<p class='empty-pad'>尚無產品資料</p>";
+  }).join("") || "<p class='empty-pad' style='padding:16px; color:#71717a;'>尚無產品資料</p>";
 
   document.getElementById("admSettingList").innerHTML = siteData.settings.map(s => `<div class="admin-list-item"><span>[${s.type}] ${s.name}</span><button class="btn-del" onclick="deleteSetting('${s.type}', '${s.name}')">刪除</button></div>`).join("") || "<p class='empty-pad'>尚無自訂設定</p>";
   document.getElementById("admNewsList").innerHTML = siteData.news.map(n => `<div class="admin-list-item"><span>${n.title}</span><button class="btn-del" onclick="deleteItem('News', '${n.id}')">刪除</button></div>`).join("") || "<p class='empty-pad'>尚無消息</p>";
