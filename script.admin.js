@@ -16,15 +16,37 @@ async function fetchData() {
   }
 }
 
+// 密碼快取與自動拋出錯誤的 postApi
+let adminPwd = sessionStorage.getItem("adminPwd") || "";
+async function postApi(payload) {
+  if (!adminPwd) {
+    adminPwd = prompt("請輸入管理密碼") || "";
+  }
+  payload.password = adminPwd;
+  
+  const res = await fetch(API_URL, { 
+    method: "POST", 
+    headers: { "Content-Type": "text/plain;charset=utf-8" }, 
+    body: JSON.stringify(payload) 
+  });
+  const json = await res.json();
+  if (!json.success) {
+    if (json.message === "密碼錯誤") {
+      adminPwd = "";
+      sessionStorage.removeItem("adminPwd");
+    }
+    throw new Error(json.message || "操作失敗");
+  }
+  sessionStorage.setItem("adminPwd", adminPwd);
+  return json;
+}
+
 function switchAdminTab(tabId, btn) {
   document.querySelectorAll(".admin-tab-content").forEach(t => t.style.display = "none");
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
   document.getElementById(tabId).style.display = "block";
   btn.classList.add("active");
-  
-  if (tabId === 'tab-banner') {
-    renderNewProductsAdmin();
-  }
+  if (tabId === 'tab-banner') renderNewProductsAdmin();
 }
 
 function renderSelectOptions() {
@@ -56,11 +78,6 @@ function renderSelectOptions() {
     filterNewBrandEl.innerHTML = `<option value="ALL">全部品牌</option>` + brands.map(b => `<option value="${b}">${b}</option>`).join("");
     filterNewBrandEl.value = curNewBrand || "ALL";
   }
-}
-
-async function postApi(payload) {
-  const res = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
-  return await res.json();
 }
 
 function fileToBase64(file) {
@@ -117,6 +134,10 @@ async function submitProductWithUpload() {
   const specs = document.getElementById("admSpecs").value.trim();
   const status = "active";
 
+  // 保持原本的 isNew 狀態，避免編輯時被重設為 false
+  const existingProd = siteData.products.find(x => String(x.id) === String(id)) || {};
+  const isNew = existingProd.isNew || "false";
+
   const thumbInput = document.getElementById("admImageFile");
   const detailInput = document.getElementById("admDetailImageFile");
 
@@ -144,7 +165,7 @@ async function submitProductWithUpload() {
     btn.textContent = "⏳ 正在儲存至 Google Sheets (自動置頂)...";
     await postApi({ 
       action: "saveProduct", 
-      data: { id, brand, category, sport, name, price, image: thumbUrl, specs, description: detailUrl, status } 
+      data: { id, brand, category, sport, name, price, image: thumbUrl, specs, description: detailUrl, status, isNew } 
     });
 
     alert(id ? "✅ 產品資料更新成功！" : "✅ 新產品上架成功（已自動置頂）！");
@@ -173,20 +194,11 @@ async function quickSaveProduct(id) {
     await postApi({ 
       action: "saveProduct", 
       data: { 
-        id: p.id, 
-        brand: p.brand, 
-        category: p.category, 
-        sport: p.sport, 
-        name: p.name, 
-        price: p.price, 
-        image: p.image, 
-        specs: p.specs, 
-        description: p.description, 
-        status: newStatus,
-        isNew: p.isNew || "false"
+        id: p.id, brand: p.brand, category: p.category, sport: p.sport, 
+        name: p.name, price: p.price, image: p.image, specs: p.specs, 
+        description: p.description, status: newStatus, isNew: p.isNew || "false"
       } 
     });
-
     alert("✅ 變更儲存成功！");
     fetchData();
   } catch (err) {
@@ -209,20 +221,11 @@ async function quickToggleNewProduct(id) {
     await postApi({ 
       action: "saveProduct", 
       data: { 
-        id: p.id, 
-        brand: p.brand, 
-        category: p.category, 
-        sport: p.sport, 
-        name: p.name, 
-        price: p.price, 
-        image: p.image, 
-        specs: p.specs, 
-        description: p.description, 
-        status: p.status || "active",
-        isNew: isNewChecked ? "true" : "false"
+        id: p.id, brand: p.brand, category: p.category, sport: p.sport, 
+        name: p.name, price: p.price, image: p.image, specs: p.specs, 
+        description: p.description, status: p.status || "active", isNew: isNewChecked ? "true" : "false"
       } 
     });
-
     alert("✅ 新品上市狀態更新成功！");
     fetchData();
   } catch (err) {
@@ -233,64 +236,91 @@ async function quickToggleNewProduct(id) {
 }
 
 async function submitSetting() {
-  const type = document.getElementById("setType").value;
-  const name = document.getElementById("setName").value.trim();
-  if (!name) return;
-  await postApi({ action: "addSetting", type, name });
-  document.getElementById("setName").value = "";
-  alert("已新增");
-  fetchData();
+  try {
+    const type = document.getElementById("setType").value;
+    const name = document.getElementById("setName").value.trim();
+    if (!name) return alert("請輸入名稱！");
+    await postApi({ action: "addSetting", type, name });
+    document.getElementById("setName").value = "";
+    alert("✅ 已新增設定");
+    fetchData();
+  } catch (err) {
+    alert("❌ 新增失敗：" + err.message);
+  }
 }
 
 async function deleteSetting(type, name) {
   if (!confirm(`確定刪除 ${type}: ${name}？`)) return;
-  await postApi({ action: "deleteSetting", type, name });
-  fetchData();
+  try {
+    await postApi({ action: "deleteSetting", type, name });
+    fetchData();
+  } catch (err) {
+    alert("❌ 刪除失敗：" + err.message);
+  }
 }
 
 async function submitNewsWithImage() {
-  const date = document.getElementById("newsDate").value;
-  const title = document.getElementById("newsTitle").value.trim();
-  const content = document.getElementById("newsContent").value.trim();
-  const fileInput = document.getElementById("newsImageFile");
-  if (!date || !title) return alert("請填寫日期與標題！");
+  try {
+    const date = document.getElementById("newsDate").value;
+    const title = document.getElementById("newsTitle").value.trim();
+    const content = document.getElementById("newsContent").value.trim();
+    const fileInput = document.getElementById("newsImageFile");
+    if (!date || !title) return alert("請填寫日期與標題！");
 
-  let imageUrl = "";
-  if (fileInput.files.length > 0) {
-    const uploadRes = await postApi({ action: "uploadNewsImage", data: { base64Data: await fileToBase64(fileInput.files[0]), fileName: fileInput.files[0].name, mimeType: fileInput.files[0].type } });
-    if (uploadRes.success) imageUrl = uploadRes.imageUrl;
+    let imageUrl = "";
+    if (fileInput.files.length > 0) {
+      const uploadRes = await postApi({ action: "uploadNewsImage", data: { base64Data: await fileToBase64(fileInput.files[0]), fileName: fileInput.files[0].name, mimeType: fileInput.files[0].type } });
+      if (uploadRes.success) imageUrl = uploadRes.imageUrl;
+    }
+
+    await postApi({ action: "saveNews", data: { date, title, content, image: imageUrl } });
+    document.getElementById("newsTitle").value = "";
+    document.getElementById("newsContent").value = "";
+    document.getElementById("newsImageFile").value = "";
+    alert("✅ 最新消息發布成功！");
+    fetchData();
+  } catch (err) {
+    alert("❌ 發布失敗：" + err.message);
   }
-
-  await postApi({ action: "saveNews", data: { date, title, content, image: imageUrl } });
-  document.getElementById("newsTitle").value = "";
-  document.getElementById("newsContent").value = "";
-  document.getElementById("newsImageFile").value = "";
-  alert("最新消息發布成功！");
-  fetchData();
 }
 
 async function submitDealer() {
-  await postApi({ action: "addDealer", data: { region: document.getElementById("dealerRegion").value, name: document.getElementById("dealerName").value, phone: document.getElementById("dealerPhone").value, address: document.getElementById("dealerAddr").value } });
-  alert("已新增");
-  fetchData();
+  try {
+    await postApi({ action: "addDealer", data: { region: document.getElementById("dealerRegion").value, name: document.getElementById("dealerName").value, phone: document.getElementById("dealerPhone").value, address: document.getElementById("dealerAddr").value } });
+    alert("✅ 經銷商新增成功");
+    fetchData();
+  } catch (err) {
+    alert("❌ 新增失敗：" + err.message);
+  }
 }
 
 async function submitBannerWithUpload() {
-  const fileInput = document.getElementById("bannerFile");
-  if (!fileInput.files.length) return alert("請選擇圖片");
-  const uploadRes = await postApi({ action: "uploadImage", data: { base64Data: await fileToBase64(fileInput.files[0]), fileName: fileInput.files[0].name, mimeType: fileInput.files[0].type, brand: "首頁輪播", category: "Banners" } });
-  await postApi({ action: "saveBanner", data: { image: uploadRes.imageUrl, title: document.getElementById("bannerTitle").value, link: document.getElementById("bannerProduct").value } });
-  alert("輪播圖上傳成功");
-  fetchData();
+  try {
+    const fileInput = document.getElementById("bannerFile");
+    if (!fileInput.files.length) return alert("請選擇輪播圖片！");
+    
+    const uploadRes = await postApi({ action: "uploadImage", data: { base64Data: await fileToBase64(fileInput.files[0]), fileName: fileInput.files[0].name, mimeType: fileInput.files[0].type, brand: "首頁輪播", category: "Banners" } });
+    if (!uploadRes.success || !uploadRes.imageUrl) throw new Error("圖片上傳失敗");
+
+    await postApi({ action: "saveBanner", data: { image: uploadRes.imageUrl, title: document.getElementById("bannerTitle").value, link: document.getElementById("bannerProduct").value } });
+    alert("✅ 輪播圖上傳成功！");
+    fetchData();
+  } catch (err) {
+    alert("❌ 上傳失敗：" + err.message);
+  }
 }
 
 async function deleteItem(sheet, id) {
-  if (!confirm("確定刪除？")) return;
-  await postApi({ action: "deleteById", sheet, id });
-  fetchData();
+  if (!confirm("確定刪除此項目？")) return;
+  try {
+    await postApi({ action: "deleteById", sheet, id });
+    fetchData();
+  } catch (err) {
+    alert("❌ 刪除失敗：" + err.message);
+  }
 }
 
-// 拖拉排序事件
+// 拖拉排序事件（改為單次發送 reorderProducts 批次重排序，大幅提升效能並真正儲存順序）
 let draggedItemIndex = null;
 
 function handleDragStart(e) {
@@ -317,12 +347,12 @@ async function handleDrop(e) {
   renderAdminLists();
 
   try {
-    for (let p of siteData.products) {
-      await postApi({ action: "saveProduct", data: p });
-    }
-    console.log("✅ 排序已自動儲存");
+    const productIds = siteData.products.map(p => p.id);
+    await postApi({ action: "reorderProducts", productIds });
+    console.log("✅ 排序已批次寫入 Google Sheets");
   } catch (err) {
-    console.error("排序儲存失敗", err);
+    alert("❌ 排序儲存失敗：" + err.message);
+    fetchData(); // 發生錯誤時重載還原
   }
 }
 
@@ -370,7 +400,7 @@ function renderAdminLists() {
       </div>`;
   }).join("") || "<p class='empty-pad' style='padding:16px; color:#71717a;'>尚無符合條件的產品資料</p>";
 
-  document.getElementById("admSettingList").innerHTML = settings.map(s => `<div class="admin-list-item"><span>[${s.type}] ${s.name}</span><button class="btn-del" onclick="deleteSetting('${s.type}', '${s.name}')">刪除</button></div>`).join("") || "<p class='empty-pad'>尚無自訂設定</p>";
+  document.getElementById("admSettingList").innerHTML = settings.map(s => `<div class="admin-list-item"><span>[${s.type}] ${s.name}</span><button class="btn-del" onclick="deleteSetting('${s.type}', '${s.name.replace(/'/g, "\\'")}')">刪除</button></div>`).join("") || "<p class='empty-pad'>尚無自訂設定</p>";
   document.getElementById("admNewsList").innerHTML = news.map(n => `<div class="admin-list-item"><span>${n.title}</span><button class="btn-del" onclick="deleteItem('News', '${n.id}')">刪除</button></div>`).join("") || "<p class='empty-pad'>尚無消息</p>";
   document.getElementById("admDealerList").innerHTML = dealers.map(d => `<div class="admin-list-item"><span>[${d.region}] ${d.name}</span><button class="btn-del" onclick="deleteItem('Dealers', '${d.id}')">刪除</button></div>`).join("") || "<p class='empty-pad'>尚無經銷商</p>";
   document.getElementById("admBannerList").innerHTML = banners.map(b => `<div class="admin-list-item"><span><img src="${b.image}" width="60" style="vertical-align:middle;margin-right:10px;">${b.title || '輪播圖'}</span><button class="btn-del" onclick="deleteItem('Banners', '${b.id}')">刪除</button></div>`).join("") || "<p class='empty-pad'>尚無輪播圖</p>";
