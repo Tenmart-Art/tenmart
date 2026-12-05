@@ -3,136 +3,105 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TENMART 天麥企業｜專業運動用品型錄</title>
+  <title>TENMART 天麥企業｜專業運動用品</title>
+  <meta name="description" content="TENMART 天麥企業，專業代理網球、壁球、匹克球用品與優質運動配件。">
   <meta property="og:title" content="TENMART 天麥企業｜專業運動用品型錄">
-  <meta property="og:description" content="專業代理 Tecnifibre 網球拍、球線與各類優質運動配件。">
+  <meta property="og:description" content="專業代理 Tecnifibre、Tourna、Kimony 等運動品牌。">
   <meta property="og:image" content="https://via.placeholder.com/1200x630?text=TENMART+Catalog">
   <meta property="og:type" content="website">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
   <header class="hero-header">
     <div class="header-inner">
-      <a href="#" class="logo-left" onclick="showSection('home'); return false;">
+      <a href="#home" class="logo-left" onclick="showSection('home'); return false;" aria-label="TENMART 首頁">
         <img src="log.gif" alt="TENMART 天麥企業" class="logo-img">
       </a>
       <div class="top-right-tools">
-        <button class="tool-btn lang-btn" id="langBtn" onclick="toggleLang()">EN</button>
-        <button class="tool-btn icon-only" onclick="toggleSearchBox()" aria-label="搜尋產品" title="搜尋產品">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2">
-            <circle cx="11" cy="11" r="7"></circle>
-            <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
-          </svg>
+        <button class="tool-btn lang-btn" id="langBtn" type="button" onclick="toggleLang()">EN</button>
+        <button class="tool-btn search-icon-btn" type="button" onclick="toggleSearchBox()" aria-label="搜尋產品" title="搜尋產品">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>
         </button>
-        <button class="tool-btn" id="navDealersBtn" onclick="showSection('dealers')">📍 經銷據點</button>
       </div>
     </div>
 
+    <nav class="category-nav" aria-label="商品分類導覽">
+      <div class="category-nav-inner">
+        <label class="nav-select-wrap"><span id="sportNavLabel">運動項目</span><select id="navSportSelect" aria-label="運動項目" onchange="selectSport(this.value)"><option value="ALL">全部運動</option></select></label>
+        <label class="nav-select-wrap"><span id="categoryNavLabel">產品類別</span><select id="navCategorySelect" aria-label="產品類別" onchange="selectCategory(this.value)"><option value="ALL">全部類別</option></select></label>
+        <label class="nav-select-wrap"><span id="brandNavLabel">代理品牌</span><select id="navBrandSelect" aria-label="代理品牌" onchange="selectBrand(this.value)"><option value="ALL">全部品牌</option></select></label>
+        <button class="nav-text-btn" type="button" onclick="showSection('news')" id="navBlogBtn">品牌專欄</button>
+        <button class="nav-text-btn" type="button" onclick="showSection('dealers')" id="navDealersBtn">經銷據點</button>
+      </div>
+    </nav>
+
     <div id="topSearchBar" class="top-search-bar hidden">
-      <input type="text" id="searchInput" placeholder="輸入品名、品牌或類別查詢..." oninput="onSearchInput()">
-      <button class="search-all-btn" onclick="goToAllProducts()" id="searchAllText">全部商品</button>
-      <button class="search-close-btn" onclick="toggleSearchBox()" aria-label="關閉搜尋">✕</button>
+      <input type="search" id="searchInput" placeholder="輸入品名、品牌或類別查詢..." oninput="onSearchInput()" autocomplete="off">
+      <button class="search-all-btn" type="button" onclick="goToAllProducts()" id="searchAllText">全部商品</button>
+      <button class="search-close-btn" type="button" onclick="toggleSearchBox()" aria-label="關閉搜尋">✕</button>
     </div>
   </header>
 
-  <section id="sec-home" class="content-section active">
-    <div id="bannerWrapper" class="banner-wrapper">
-      <div class="banner-slider" id="bannerSlider">
-        <div class="loader">載入最新消息輪播中...</div>
+  <main>
+    <section id="sec-home" class="content-section active">
+      <div id="bannerWrapper" class="banner-wrapper">
+        <div class="banner-slider" id="bannerSlider"><div class="loader">載入最新消息輪播中...</div></div>
+        <button class="banner-arrow prev" type="button" onclick="changeSlide(-1)" aria-label="上一張">&#10094;</button>
+        <button class="banner-arrow next" type="button" onclick="changeSlide(1)" aria-label="下一張">&#10095;</button>
+        <div class="banner-dots" id="bannerDots"></div>
       </div>
-      <button class="banner-arrow prev" onclick="changeSlide(-1)" aria-label="上一張">&#10094;</button>
-      <button class="banner-arrow next" onclick="changeSlide(1)" aria-label="下一張">&#10095;</button>
-      <div class="banner-dots" id="bannerDots"></div>
-    </div>
-  </section>
-
-  <section id="sec-products" class="content-section">
-    <div class="page-wrapper">
-      <aside class="sidebar">
-        <div class="sidebar-box">
-          <div class="sidebar-title" id="sportTitle">運動項目 Sport</div>
-          <ul class="sidebar-menu" id="sportMenu"></ul>
-        </div>
-        <div class="sidebar-box">
-          <div class="sidebar-title" id="catTitle">產品類別 Category</div>
-          <ul class="sidebar-menu" id="categoryMenu"></ul>
-        </div>
-        <div class="sidebar-box">
-          <div class="sidebar-title" id="brandTitle">代理品牌 Brand</div>
-          <ul class="sidebar-menu" id="brandMenu"></ul>
-        </div>
-      </aside>
-
-      <main class="main-content">
-        <div class="breadcrumb" id="breadcrumb">產品查詢 &gt; 全部商品</div>
-
-        <div id="productListView">
-          <div id="productContainer" class="loader">載入產品資料中...</div>
-        </div>
-
-        <div id="productDetailView" class="hidden">
-          <button class="btn-back" id="backBtn" onclick="backToList()">← 返回產品列表</button>
-          <div id="productDetailContent"></div>
-        </div>
-      </main>
-    </div>
-  </section>
-
-  <section id="sec-dealers" class="content-section">
-    <div class="single-wrapper">
-      <div class="breadcrumb dealer-bar">
-        <span id="dealerHeaderTitle">📍 經銷據點 DEALERS</span>
-        <select id="regionFilter" onchange="renderDealers()" class="region-select">
-          <option value="ALL">全部地區</option>
-        </select>
+      <div class="home-shortcuts">
+        <button class="shortcut-btn" type="button" onclick="goToAllProducts()" id="homeProductsBtn">瀏覽全部商品</button>
+        <button class="shortcut-btn shortcut-outline" type="button" onclick="showSection('news')" id="homeNewsBtn">品牌專欄</button>
       </div>
-      <div id="dealersContainer" class="loader">載入中...</div>
-    </div>
-  </section>
+    </section>
 
-  <section id="sec-news" class="content-section">
-    <div class="single-wrapper">
-      <div class="breadcrumb" id="newsHeaderTitle">📢 品牌專欄 / 最新消息 NEWS</div>
-      <div id="newsContainer" class="loader">載入中...</div>
-    </div>
-  </section>
+    <section id="sec-products" class="content-section">
+      <div class="page-wrapper page-wrapper-single">
+        <main class="main-content">
+          <div class="product-toolbar">
+            <div class="breadcrumb" id="breadcrumb">產品查詢 &gt; 全部商品</div>
+            <button class="clear-filter-btn" type="button" onclick="goToAllProducts()" id="clearFilterBtn">清除篩選</button>
+          </div>
+          <div id="productListView"><div id="productContainer" class="loader">載入產品資料中...</div></div>
+          <div id="productDetailView" class="hidden">
+            <button class="btn-back" id="backBtn" type="button" onclick="backToList()">← 返回產品列表</button>
+            <div id="productDetailContent"></div>
+          </div>
+        </main>
+      </div>
+    </section>
+
+    <section id="sec-dealers" class="content-section">
+      <div class="single-wrapper">
+        <div class="breadcrumb dealer-bar"><span id="dealerHeaderTitle">經銷據點 DEALERS</span><select id="regionFilter" onchange="renderDealers()" class="region-select"><option value="ALL">全部地區</option></select></div>
+        <div id="dealersContainer" class="loader">載入中...</div>
+      </div>
+    </section>
+
+    <section id="sec-news" class="content-section">
+      <div class="single-wrapper"><div class="breadcrumb" id="newsHeaderTitle">品牌專欄 / 最新消息 NEWS</div><div id="newsContainer" class="loader">載入中...</div></div>
+    </section>
+  </main>
 
   <footer class="site-footer-h">
     <div class="footer-h-inner">
-      <div class="footer-h-row top-row">
-        <nav class="footer-h-links">
-          <a href="#products" onclick="goToAllProducts(); return false;" id="navProductsBtn">產品介紹</a>
-          <a href="#news" onclick="showSection('news'); return false;" id="navBlogBtn">品牌專欄 Blog</a>
-          <a href="mailto:tenmart.ray@gmail.com" id="navContactBtn">聯絡我們 Contact Us</a>
-          <a href="#dealers" onclick="showSection('dealers'); return false;" id="navStoreBtn">門市資訊</a>
-        </nav>
-      </div>
+      <div class="footer-h-row top-row"><nav class="footer-h-links">
+        <a href="#products" onclick="goToAllProducts(); return false;" id="navProductsBtn">產品介紹</a>
+        <a href="#news" onclick="showSection('news'); return false;" id="footerBlogBtn">品牌專欄 Blog</a>
+        <a href="mailto:tenmart.ray@gmail.com" id="navContactBtn">聯絡我們 Contact Us</a>
+        <a href="#dealers" onclick="showSection('dealers'); return false;" id="navStoreBtn">經銷據點</a>
+      </nav></div>
       <div class="footer-h-row bottom-row">
-        <div class="footer-h-contact">
-          <span>TEL: <a href="tel:0225815888">(02) 2581-5888</a></span>
-          <span>FAX: (02) 2561-2220</span>
-          <span>E-MAIL: <a href="mailto:tenmart.ray@gmail.com">tenmart.ray@gmail.com</a></span>
-        </div>
-        <div class="footer-h-copy">
-          <a href="#" class="hidden-admin-link" onclick="checkAdminPassword(); return false;" title="進入管理後台">©</a> 2026, TenMart Taiwan. All rights reserved.
-        </div>
+        <div class="footer-h-contact"><span>TEL: <a href="tel:0225815888">(02) 2581-5888</a></span><span>FAX: (02) 2561-2220</span><span>E-MAIL: <a href="mailto:tenmart.ray@gmail.com">tenmart.ray@gmail.com</a></span></div>
+        <div class="footer-h-copy"><a href="#" class="hidden-admin-link" onclick="checkAdminPassword(); return false;" title="進入管理後台">©</a> 2026, TenMart Taiwan. All rights reserved.</div>
       </div>
     </div>
   </footer>
 
-  <a href="https://lin.ee/你的LINE連結" target="_blank" class="line-float-btn" title="加入 LINE 官方帳號">
-    <span class="line-badge">LINE</span>
-    <span id="lineFloatText">加好友諮詢</span>
-  </a>
+  <a href="https://lin.ee/你的LINE連結" target="_blank" rel="noopener" class="line-float-btn" title="加入 LINE 官方帳號"><span class="line-badge">LINE</span><span id="lineFloatText">加好友諮詢</span></a>
 
-  <div class="modal-backdrop" id="newsModal" onclick="if(event.target===this) closeNewsModal()">
-    <div class="modal-box">
-      <span class="close-btn" onclick="closeNewsModal()">&times;</span>
-      <div id="newsModalContent"></div>
-    </div>
-  </div>
-
+  <div class="modal-backdrop" id="newsModal" onclick="if(event.target===this) closeNewsModal()"><div class="modal-box"><button class="close-btn" type="button" onclick="closeNewsModal()" aria-label="關閉">&times;</button><div id="newsModalContent"></div></div></div>
   <script src="script.js"></script>
 </body>
 </html>
