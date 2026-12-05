@@ -13,16 +13,17 @@
       <a href="index.html" class="logo-left">
         <img src="log.gif" alt="TENMART 天麥企業" class="logo-img">
       </a>
-      <a href="index.html" class="btn-back-site">← 返回前台網站</a>
+      <a href="index.html" class="tool-btn" style="text-decoration:none;">← 返回前台網站</a>
     </div>
   </header>
 
   <div class="admin-wrapper">
     <div class="admin-top">
       <h2 class="admin-title">⚙️ TENMART 網站商品與內容管理後台</h2>
-      <button class="btn-reload" onclick="fetchData()">🔄 重新載入資料</button>
+      <button class="tool-btn" onclick="fetchData()">🔄 重新載入資料</button>
     </div>
 
+    <!-- 4 個頁籤 -->
     <div class="admin-tabs">
       <button class="tab-btn active" onclick="switchAdminTab('tab-product', this)">📦 產品上架與修改</button>
       <button class="tab-btn" onclick="switchAdminTab('tab-setting', this)">🏷️ 品牌與分類管理</button>
@@ -30,10 +31,12 @@
       <button class="tab-btn" onclick="switchAdminTab('tab-banner', this)">🖼️ 首頁輪播 Banner</button>
     </div>
 
+    <!-- 分頁 1：產品上架與修改 -->
     <div id="tab-product" class="admin-tab-content">
-      <div id="productEditBanner" class="edit-banner hidden">
+      
+      <div id="productEditBanner" class="edit-banner hidden" style="background:#fef2f2; border:1px solid #fecaca; padding:10px 14px; border-radius:6px; display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
         <span>✏️ 目前正在修改商品：<strong id="editingProductTitle"></strong></span>
-        <button type="button" class="btn-cancel-edit" onclick="resetProductForm()">取消修改</button>
+        <button type="button" class="tool-btn" onclick="resetProductForm()" style="padding:4px 10px; font-size:0.85rem;">取消修改</button>
       </div>
 
       <input type="hidden" id="editProductId">
@@ -92,11 +95,11 @@
       
       <button class="btn-submit" id="btnSaveProduct" onclick="submitProductWithUpload()">💾 確認儲存並寫入 Google Sheets</button>
 
-      <h4 class="admin-subtitle">📋 已上架商品清單</h4>
+      <h4 class="admin-subtitle" style="margin-top:24px; font-weight:700; color:var(--primary);">📋 已上架商品清單（可直接勾選切換狀態並點擊「儲存變更」）</h4>
       <div id="admProductList" class="admin-list-box">載入中...</div>
     </div>
 
-    <!-- 分頁 2：品牌與分類管理（包含運動項目） -->
+    <!-- 分頁 2：品牌與分類管理 -->
     <div id="tab-setting" class="admin-tab-content" style="display: none;">
       <h4 class="section-subhead">新增品牌、類別或運動項目</h4>
       <div class="form-grid">
@@ -114,10 +117,11 @@
         </div>
       </div>
       <button class="btn-submit" onclick="submitSetting()">➕ 新增至系統</button>
-      <h4 class="admin-subtitle">現有品牌、類別與運動項目清單</h4>
+      <h4 class="admin-subtitle" style="margin-top:20px; font-weight:700;">現有品牌、類別與運動項目清單</h4>
       <div id="admSettingList" class="admin-list-box mt-16">載入中...</div>
     </div>
 
+    <!-- 分頁 3：最新消息與經銷商 -->
     <div id="tab-other" class="admin-tab-content" style="display: none;">
       <h4 class="section-subhead">發布最新消息</h4>
       <div class="form-grid">
@@ -127,10 +131,10 @@
         <div class="form-group form-full"><label>內容</label><textarea id="newsContent" rows="3"></textarea></div>
       </div>
       <button class="btn-submit" onclick="submitNewsWithImage()">發布消息</button>
-      <h4 class="admin-subtitle">已發布消息</h4>
+      <h4 class="admin-subtitle" style="margin-top:20px; font-weight:700;">已發布消息</h4>
       <div id="admNewsList" class="admin-list-box">載入中...</div>
 
-      <hr class="admin-divider">
+      <hr style="margin:24px 0; border:0; border-top:1px solid var(--border);">
       <h4 class="section-subhead">新增經銷據點</h4>
       <div class="form-grid">
         <div class="form-group"><label>地區</label><input type="text" id="dealerRegion" placeholder="北部"></div>
@@ -139,12 +143,13 @@
         <div class="form-group"><label>地址</label><input type="text" id="dealerAddr"></div>
       </div>
       <button class="btn-submit" onclick="submitDealer()">新增經銷商</button>
-      <h4 class="admin-subtitle">已新增經銷商</h4>
+      <h4 class="admin-subtitle" style="margin-top:20px; font-weight:700;">已新增經銷商</h4>
       <div id="admDealerList" class="admin-list-box">載入中...</div>
     </div>
 
+    <!-- 分頁 4：首頁輪播圖 -->
     <div id="tab-banner" class="admin-tab-content" style="display: none;">
-      <h4 class="section-subhead">上傳首頁輪播圖 (建議 1200x500px)</h4>
+      <h4 class="section-subhead">上傳首頁輪播圖 (建議比例 21:9)</h4>
       <div class="form-grid">
         <div class="form-group"><label>標題</label><input type="text" id="bannerTitle"></div>
         <div class="form-group">
@@ -154,7 +159,7 @@
         <div class="form-group form-full"><label>輪播照片 *</label><input type="file" id="bannerFile" accept="image/*"></div>
       </div>
       <button class="btn-submit" onclick="submitBannerWithUpload()">上傳輪播圖</button>
-      <h4 class="admin-subtitle">已上架輪播圖</h4>
+      <h4 class="admin-subtitle" style="margin-top:20px; font-weight:700;">已上架輪播圖</h4>
       <div id="admBannerList" class="admin-list-box">載入中...</div>
     </div>
   </div>
