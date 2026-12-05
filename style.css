@@ -48,13 +48,15 @@ a { text-decoration: none; color: inherit; }
 }
 
 /* Logo 白色圓角底板 */
+/* Logo 底板：圓角 + 裁切，GIF 不會超出邊界 */
 .header-logo-wrap {
   display: inline-flex;
   align-items: center;
   height: 64px;
-  padding: 4px 10px;
-  background: #ffffff;
+  padding: 0;                 /* 不留內距，讓圖片填滿 */
+  background: #f1f1f1;        /* 接近 GIF 灰白底 */
   border-radius: 10px;
+  overflow: hidden;           /* 關鍵：把 GIF 超出的部分裁成圓角 */
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
   cursor: pointer;
   z-index: 5;
@@ -63,8 +65,8 @@ a { text-decoration: none; color: inherit; }
 
 .header-bg-logo {
   height: 100%;
-  width: auto;          /* 保持原始比例，不變形 */
-  object-fit: contain;
+  width: auto;
+  object-fit: cover;          /* 填滿底板，不留空隙 */
   display: block;
 }
 
@@ -421,7 +423,7 @@ a { text-decoration: none; color: inherit; }
 
 @media (max-width: 820px) {
   .header-inner { padding: 6px 14px; min-height: 58px; }
-  .header-logo-wrap { height: 46px; padding: 3px 8px; border-radius: 8px; }
+  .header-logo-wrap { height: 46px; padding: 0; border-radius: 8px; }
   .banner-wrapper { margin: 14px auto; padding: 0 10px; }
   .banner-arrow { padding: 7px 10px; font-size: 0.95rem; }
   .banner-arrow.prev { left: 16px; }
