@@ -23,13 +23,14 @@ a { text-decoration: none; color: inherit; }
 .hidden { display: none !important; }
 .mt-16 { margin-top: 16px; }
 
-/* ================= 1. 頂部橫幅 (Header)：100% 完整收納 header.jpg 不裁切 ================= */
+/* ================= 1. 頂部橫幅 (Header)：完美不變形、清晰呈現 ================= */
 .hero-header {
   position: sticky;
   top: 0;
   width: 100%;
-  background: url('header.jpg') no-repeat center center;
-  background-size: 100% 100%; 
+  /* 關鍵修改：高度固定，背景圖保持原始比例置左對齊，右側自動以漸層色填滿延伸，絕對不壓扁！ */
+  background: #23122b url('header.jpg') no-repeat left center;
+  background-size: auto 76px; 
   border-bottom: 2px solid #18181b;
   z-index: 100;
   box-shadow: 0 3px 12px rgba(0, 0, 0, 0.14);
@@ -39,22 +40,22 @@ a { text-decoration: none; color: inherit; }
   width: 100%;
   max-width: 1320px;
   margin: 0 auto;
-  padding: 6px 28px;
-  min-height: 68px;
+  padding: 4px 28px;
+  min-height: 76px; /* 完美符合圖片原始精緻比例的高度 */
   display: flex;
   align-items: center;
   justify-content: space-between;
   position: relative;
 }
 
-/* 左側點擊返回首頁的隱形連結區域 */
+/* 左側點擊返回首頁的隱形連結區域，精準覆蓋在 Logo 上方 */
 .logo-area-link {
   position: absolute;
   left: 24px;
   top: 50%;
   transform: translateY(-50%);
-  width: 270px;
-  height: 50px;
+  width: 320px;
+  height: 60px;
   cursor: pointer;
   z-index: 5;
 }
@@ -110,7 +111,7 @@ a { text-decoration: none; color: inherit; }
 .search-all-btn { background: #f4f4f5; color: var(--primary); border: none; padding: 5px 10px; border-radius: 4px; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
 .search-close-btn { background: none; border: none; font-size: 1rem; cursor: pointer; color: var(--muted); }
 
-/* ================= 2. 首頁 Banner 與快捷分類區塊 ================= */
+/* ================= 2. 首頁 Banner 區塊 ================= */
 .content-section { display: none; }
 .content-section.active { display: block; }
 
@@ -411,8 +412,8 @@ a { text-decoration: none; color: inherit; }
 }
 
 @media (max-width: 820px) {
-  .header-inner { padding: 6px 14px; min-height: 54px; }
-  .logo-area-link { left: 12px; width: 210px; height: 42px; }
+  .header-inner { padding: 4px 14px; min-height: 60px; }
+  .logo-area-link { left: 12px; width: 200px; height: 44px; }
   .banner-wrapper { margin: 14px auto; padding: 0 10px; }
   .banner-arrow { padding: 7px 10px; font-size: 0.95rem; }
   .banner-arrow.prev { left: 16px; }
