@@ -8,9 +8,25 @@ let currentLang = "zh";
 
 window.onload = () => { fetchData(); };
 
-function checkAdminPassword() {
-  // 前台只負責導向，不作嚴格密碼驗證（真正安全保護在後端 Code.gs）
-  window.location.href = "admin.html";
+async function checkAdminPassword() {
+  const pwd = prompt("請輸入管理員密碼：");
+  if (pwd === null) return;
+  try {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "verifyPassword", password: pwd })
+    });
+    const json = await res.json();
+    if (json.success) {
+      sessionStorage.setItem("adminPwd", pwd);
+      window.location.href = "admin.html";
+    } else {
+      alert("密碼錯誤！");
+    }
+  } catch (err) {
+    alert("驗證失敗，請稍後再試");
+  }
 }
 
 function toggleLang() {
@@ -124,7 +140,7 @@ function goToSlide(index) {
   const slides = document.querySelectorAll(".banner-slide");
   const dots = document.querySelectorAll(".banner-dots .dot");
   if (!slides.length) return;
-  currentSlide = (index + slides.length) + slides.length % slides.length;
+  //currentSlide = (index + slides.length) + slides.length % slides.length;
   currentSlide = (index + slides.length) % slides.length;
   slides.forEach((s, i) => s.classList.toggle("active", i === currentSlide));
   dots.forEach((d, i) => d.classList.toggle("active", i === currentSlide));
