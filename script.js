@@ -276,3 +276,32 @@ function renderDealers() {
   if (!list.length) { el.innerHTML = "<p class='loader'>尚無經銷商資料</p>"; return; }
   el.innerHTML = list.map(d => `<div class="dealer-item"><strong>[${d.region}] ${d.name}</strong><div class="dealer-info">📞 ${d.phone} ｜ 📍 ${d.address}</div></div>`).join("");
 }
+function renderHomeFeatured() {
+  const container = document.getElementById("homeFeaturedGrid");
+  if (!container) return;
+
+  const activeProds = siteData.products.filter(p => !p.status || p.status === "active");
+  // 優先抓取後台勾選為新品上市的產品，若不足則補上排在前面的商品
+  let featured = activeProds.filter(p => String(p.isNew) === "true");
+  if (featured.length < 8) {
+    const others = activeProds.filter(p => String(p.isNew) !== "true");
+    featured = [...featured, ...others].slice(0, 8);
+  } else {
+    featured = featured.slice(0, 8);
+  }
+
+  if (!featured.length) {
+    container.innerHTML = "<div class='loader'>尚無商品資料</div>";
+    return;
+  }
+  container.innerHTML = featured.map(p => `
+    <div class="product-card" onclick="showSection('products'); showProductDetail('${p.id}')">
+      <div class="product-img-wrap"><img src="${p.image}" alt="${p.name}" loading="lazy"></div>
+      <div class="product-body">
+        <div class="product-brand">${p.brand || ''} / ${p.category || ''} [${p.sport || '不分'}]</div>
+        <div class="product-name">${p.name}</div>
+        ${p.price ? `<div class="product-price">${p.price}</div>` : ''}
+      </div>
+    </div>
+  `).join("");
+}
